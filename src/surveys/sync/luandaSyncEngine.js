@@ -25,16 +25,31 @@ export function backoffDelay(attempts, random = Math.random) {
   return Math.round(base * (0.8 + 0.4 * random()));
 }
 
+// Kept out of the parameter defaults: the minifier miscompiles optional chains
+// inside destructured defaults ("d is not defined" in production).
+function defaultHolder() {
+  const c = globalThis.crypto;
+  return (c && typeof c.randomUUID === 'function') ? c.randomUUID() : `h-${Math.random()}`;
+}
+function defaultLocks() {
+  const n = globalThis.navigator;
+  return n ? n.locks : undefined;
+}
+function defaultIsOnline() {
+  const n = globalThis.navigator;
+  return !n || n.onLine !== false;
+}
+
 export function createSyncEngine({
   queue,
   attachments,
   destinations,           // { supabase?, sharepoint?, attachments? } adapters: { send(ctx) }
   getToken,               // async () => token | null (never interactive)
-  isOnline = () => globalThis.navigator?.onLine !== false,
+  isOnline = defaultIsOnline,
   now = () => Date.now(),
   random = Math.random,
-  holder = globalThis.crypto?.randomUUID?.() ?? `h-${Math.random()}`,
-  locks = globalThis.navigator?.locks,
+  holder = defaultHolder(),
+  locks = defaultLocks(),
   leaseMs = LEASE_MS,
   onChange = () => {},
 }) {
