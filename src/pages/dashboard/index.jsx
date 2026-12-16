@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   AlertTriangle,
@@ -20,11 +20,15 @@ import { useSharePoint } from '@/hooks/useSharePoint';
 import { useOfflineQueue } from '@/hooks/useOfflineQueue';
 import { useSurveyorStats } from '@/hooks/useSurveyorStats';
 import { db } from '@/db/offlineDB';
+import { StatCard, StatusPill, ProgressRow, pct, formatNumber } from './parts';
 import {
   PRELAUNCH_MUNICIPALITIES_BY_PROVINCE,
   PRELAUNCH_MUNICIPALITY_TARGETS,
   PRELAUNCH_PROVINCE_TARGETS,
 } from '@/config/preLaunchSurvey';
+
+import LuandaPanel, { LUANDA_TABS } from './LuandaPanel';
+import { LUANDA_SURVEYS_ENABLED } from '@/surveys/flags';
 
 const QUEUE_STATUSES = ['pending', 'sync_failed', 'syncing', 'audio_pending', 'failed_permanent'];
 const LOCALE_MAP = { en: 'en-US', pt: 'pt-AO', fr: 'fr-FR' };
@@ -40,47 +44,6 @@ const sameSurveyor = (survey, interviewerName) => {
   const expected = normalizeName(interviewerName);
   return !!expected && normalizeName(survey.data?.metadata?.interviewerName) === expected;
 };
-
-const formatNumber = (value) => new Intl.NumberFormat().format(value || 0);
-
-function pct(done, target) {
-  if (!target) return 0;
-  return Math.min(100, Math.max(0, Math.round((done / target) * 100)));
-}
-
-function StatCard({ icon, label, value, sub, tone = 'primary' }) {
-  const tones = {
-    primary: 'bg-primary/10 text-primary',
-    green: 'bg-green-100 text-green-700',
-    amber: 'bg-amber-100 text-amber-700',
-  };
-
-  return (
-    <div className="min-w-0 rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="truncate text-xs font-semibold uppercase tracking-wide text-gray-400" title={label}>
-            {label}
-          </p>
-          <p className="mt-1 text-3xl font-bold leading-none text-gray-900">{value}</p>
-          {sub && <p className="mt-1 truncate text-xs text-gray-500" title={sub}>{sub}</p>}
-        </div>
-        <div className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg ${tones[tone] || tones.primary}`}>
-          {icon}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function StatusPill({ children, icon, className }) {
-  return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${className}`}>
-      {icon}
-      {children}
-    </span>
-  );
-}
 
 function Notice({ icon, children, tone = 'amber' }) {
   const tones = {
@@ -107,26 +70,6 @@ function Notice({ icon, children, tone = 'amber' }) {
   );
 }
 
-function ProgressRow({ name, done, target, muted = false }) {
-  const value = pct(done, target);
-  return (
-    <div className="min-w-0">
-      <div className="mb-1 flex items-center justify-between gap-3 text-xs">
-        <span className={`truncate font-semibold ${muted ? 'text-gray-500' : 'text-gray-700'}`} title={name}>
-          {name}
-        </span>
-        <span className="flex-shrink-0 text-gray-500">{formatNumber(done)}/{formatNumber(target)}</span>
-      </div>
-      <div className="h-2 overflow-hidden rounded-full bg-gray-100">
-        <div
-          className={`h-full rounded-full transition-all duration-300 ${muted ? 'bg-gray-300' : 'bg-primary'}`}
-          style={{ width: `${value}%` }}
-        />
-      </div>
-    </div>
-  );
-}
-
 function QueueBadge({ status, isCurrent, t }) {
   if (isCurrent || status === 'syncing') {
     return (
@@ -148,7 +91,7 @@ function QueueBadge({ status, isCurrent, t }) {
   return <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">{t('dashboard.statusPending')}</span>;
 }
 
-export default function SurveyorDashboard() {
+function PrelaunchPanel() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const localeTag = LOCALE_MAP[i18n.language] || 'en-US';
@@ -266,7 +209,7 @@ export default function SurveyorDashboard() {
     : '';
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-gray-50">
+    <div>
       <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 lg:px-8">
         <div className="mb-5 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="min-w-0">
@@ -518,6 +461,42 @@ export default function SurveyorDashboard() {
           </aside>
         </div>
       </div>
+    </div>
+  );
+}
+
+export default function SurveyorDashboard() {
+  const { t } = useTranslation();
+  const [params, setParams] = useSearchParams();
+  const tabs = [
+    { id: 'prelaunch', label: t('dashboard.tabs.prelaunch') },
+    ...(LUANDA_SURVEYS_ENABLED ? LUANDA_TABS.map((x) => ({ id: x.id, label: t(`dashboard.tabs.${x.id}`) })) : []),
+  ];
+  const requested = params.get('survey');
+  const active = tabs.some((x) => x.id === requested) ? requested : 'prelaunch';
+  const luanda = LUANDA_TABS.find((x) => x.id === active);
+
+  return (
+    <div className="min-h-[calc(100vh-4rem)] bg-gray-50">
+      {tabs.length > 1 && (
+        <div className="mx-auto max-w-6xl px-4 pt-4 sm:px-6 lg:px-8">
+          <div role="tablist" aria-label={t('dashboard.tabs.label')} className="inline-flex max-w-full gap-1 overflow-x-auto rounded-lg border border-gray-200 bg-white p-1 shadow-sm">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={tab.id === active}
+                onClick={() => setParams(tab.id === 'prelaunch' ? {} : { survey: tab.id }, { replace: true })}
+                className={`whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-semibold transition-colors ${tab.id === active ? 'bg-primary text-white' : 'text-gray-600 hover:bg-gray-100'}`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {luanda ? <LuandaPanel key={luanda.id} tab={luanda} /> : <PrelaunchPanel />}
     </div>
   );
 }

@@ -1385,6 +1385,9 @@
     "maybe": "Talvez"
   },
   "dashboard": {
+    "tabs": { "label": "Inquérito", "prelaunch": "Pré-lançamento Namibe", "luanda_customer": "Luanda clientes", "luanda_retail": "Luanda retalho" },
+    "subtitle": { "luanda_customer": "Inquérito a clientes de Luanda", "luanda_retail": "Inquérito a retalhistas de Luanda" },
+    "luandaSynced": "Inquéritos de Luanda sincronizados",
     "greeting": "Olá,",
     "surveyor": "Entrevistador",
     "sourceServer": "Sincronizado",

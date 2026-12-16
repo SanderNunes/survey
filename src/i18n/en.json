@@ -1385,6 +1385,9 @@
     "maybe": "Maybe"
   },
   "dashboard": {
+    "tabs": { "label": "Survey", "prelaunch": "Namibe prelaunch", "luanda_customer": "Luanda customer", "luanda_retail": "Luanda retail" },
+    "subtitle": { "luanda_customer": "Luanda customer survey", "luanda_retail": "Luanda retail survey" },
+    "luandaSynced": "Synced Luanda surveys",
     "greeting": "Hello,",
     "surveyor": "Surveyor",
     "sourceServer": "Synced",

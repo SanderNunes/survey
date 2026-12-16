@@ -27,9 +27,11 @@ export function createLuandaAdminApi(sp) {
     return sp.web.lists;
   };
 
-  async function readList(name, fields) {
+  async function readList(name, fields, filter) {
     try {
-      return { rows: await readAll(need().getByTitle(name).items.select(...fields)), missing: false };
+      let q = need().getByTitle(name).items.select(...fields);
+      if (filter) q = q.filter(filter);
+      return { rows: await readAll(q), missing: false };
     } catch (err) {
       if (isListMissing(err)) return { rows: [], missing: true };
       throw err;
@@ -56,6 +58,20 @@ export function createLuandaAdminApi(sp) {
         }
       }
       return out;
+    },
+
+    /** The signed-in interviewer's own interviews of one list (by stable OwnerId). A missing list reads as empty. */
+    async loadMyRows(list, ownerId) {
+      const esc = String(ownerId).replace(/'/g, "''");
+      const { rows, missing } = await readList(list, ['SurveyId', 'CompletedAt', 'ResponsesJson'], `OwnerId eq '${esc}'`);
+      const out = [];
+      for (const r of rows) {
+        let envelope = null;
+        try { envelope = JSON.parse(r.ResponsesJson); } catch { /* count it, municipality unknown */ }
+        const answer = envelope?.answers?.find((a) => ['municipality', 'seller_municipality'].includes(a.template_id) || ['municipality', 'seller_municipality'].includes(a.id));
+        out.push({ survey_id: r.SurveyId, completed_at: r.CompletedAt, municipality: answer?.answer?.label ?? null });
+      }
+      return { rows: out, missing };
     },
 
     async loadCampaigns() {

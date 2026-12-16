@@ -70,6 +70,9 @@
     "maybe": "Peut-être"
   },
   "dashboard": {
+    "tabs": { "label": "Enquête", "prelaunch": "Pré-lancement Namibe", "luanda_customer": "Luanda clients", "luanda_retail": "Luanda détaillants" },
+    "subtitle": { "luanda_customer": "Enquête clients de Luanda", "luanda_retail": "Enquête détaillants de Luanda" },
+    "luandaSynced": "Enquêtes de Luanda synchronisées",
     "greeting": "Bonjour,",
     "surveyor": "Enquêteur",
     "sourceServer": "Synchronisé",
