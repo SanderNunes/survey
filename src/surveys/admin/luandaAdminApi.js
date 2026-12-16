@@ -1,6 +1,7 @@
 // SharePoint access for the admin "Luanda" tab. Uses the signed-in admin's own
 // delegated token through the existing PnP `sp`; SharePoint itself decides what
 // that account may read or change (site owners only). Nothing is cached.
+import '@pnp/sp/attachments';
 import { normalizeRows } from '../quality/importExport.js';
 
 export const CUSTOMER_LIST = 'Luanda_Customer_Survey';
@@ -11,6 +12,24 @@ export const MODES = ['active', 'paused', 'disabled'];
 const META = ['Id', 'Created', 'SurveyId', 'PayloadHash', 'SurveyType', 'SurveyVersion', 'SchemaVersion', 'CampaignId',
   'OwnerId', 'Interviewer', 'StartedAt', 'CompletedAt', 'DurationSeconds', 'CollectedModeUnknown', 'ResponsesJson'];
 const RETAIL_EXTRA = ['Q12GpsLat', 'Q12GpsLng', 'Q12GpsAccM', 'Q12GpsState', 'Q14BrandingPhotoFile', 'Q14BrandingPhotoSha'];
+
+/** Attachment id of the branding photo, read from the stored interview (source of truth). */
+export const attachmentIdOf = (envelope) => envelope?.answers?.find((a) => a.id === 'branding_photo')?.answer?.attachment_id ?? null;
+
+/**
+ * Photos are attachments named `<surveyId>_<attachmentId>.jpg`; the list column only holds the id.
+ * Returns the file name to download from the item's attachment list, or null.
+ */
+export function pickAttachment(files, { name, attachmentId }) {
+  const names = (files ?? []).map((f) => f.FileName).filter(Boolean);
+  if (name && names.includes(name)) return name;
+  if (attachmentId) {
+    const hit = names.find((n) => n.endsWith(`_${attachmentId}.jpg`) || n.includes(attachmentId));
+    if (hit) return hit;
+  }
+  const images = names.filter((n) => /\.(jpe?g|png|webp)$/i.test(n));
+  return images.length === 1 ? images[0] : null;
+}
 
 export const isListMissing = (err) =>
   err?.status === 404 || /does not exist|not found|list .* not/i.test(String(err?.message ?? ''));
@@ -53,8 +72,13 @@ export function createLuandaAdminApi(sp) {
         out.records.push(...n.records.map((rec) => ({ ...rec, created_at: created.get(rec.survey_id) ?? null })));
         out.unreadable.push(...n.unreadable.map((u) => ({ ...u, list })));
         out.conflicts.push(...n.conflicts);
+        const byId = new Map(n.records.map((x) => [x.survey_id, x]));
         for (const r of rows) {
-          if (r.SurveyId) out.index[r.SurveyId] = { list, id: r.Id, photoName: r.Q14BrandingPhotoFile || null };
+          if (!r.SurveyId) continue;
+          const stored = r.Q14BrandingPhotoFile || null;
+          const attachmentId = attachmentIdOf(byId.get(r.SurveyId)?.envelope) ?? (stored && !/\.\w{3,4}$/.test(stored) ? stored : null);
+          const photoName = attachmentId ? `${r.SurveyId}_${attachmentId}.jpg` : (stored || null);
+          out.index[r.SurveyId] = { list, id: r.Id, attachmentId, photoName };
         }
       }
       return out;
@@ -89,8 +113,16 @@ export function createLuandaAdminApi(sp) {
       return mode;
     },
 
-    async getPhotoBlob(list, id, name) {
-      return need().getByTitle(list).items.getById(id).attachmentFiles.getByName(name).getBlob();
+    /** Downloads the photo. If the exact name is not found, looks the item's attachments up by id. */
+    async getPhotoBlob(list, id, name, attachmentId) {
+      const item = need().getByTitle(list).items.getById(id);
+      try {
+        return await item.attachmentFiles.getByName(name).getBlob();
+      } catch (err) {
+        const found = pickAttachment(await item.attachmentFiles(), { name, attachmentId });
+        if (!found || found === name) throw err;
+        return item.attachmentFiles.getByName(found).getBlob();
+      }
     },
   };
 }

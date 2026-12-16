@@ -1,10 +1,20 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronLeft, ChevronRight, Copy, MapPin, X } from 'lucide-react';
 import { describeEnvelope } from '@/surveys/admin/answerLabels';
 import { isLateSync, syncLagMinutes } from '@/surveys/admin/syncInfo';
 import StatusBadge from '@/components/admin/StatusBadge';
-import { SURVEY_NAME, fmt } from './common';
+import { SURVEY_NAME, fmt, outletLabel } from './common';
+import { enrich } from '@/surveys/admin/filters';
+import PhotoThumb from './PhotoThumb';
+import PhotoLightbox from './PhotoLightbox';
+
+const MiniMap = lazy(() => import('./MiniMap'));
+
+const durationText = (r) => {
+  const s = Math.round((Date.parse(r.completed_at) - Date.parse(r.started_at)) / 1000);
+  return Number.isFinite(s) && s >= 0 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : null;
+};
 
 const mark = (text, q) => {
   if (!q) return text;
@@ -17,7 +27,9 @@ export default function RecordDetail({ record, flags, index, api, position, onPr
   const { t } = useTranslation();
   const [q, setQ] = useState('');
   const [closed, setClosed] = useState({});
-  const [photo, setPhoto] = useState({ url: null, error: false, loading: false });
+  const [light, setLight] = useState(null);
+  const lightRef = useRef(null);
+  lightRef.current = light;
   const [copied, setCopied] = useState(false);
   const rows = useMemo(() => describeEnvelope(record.envelope), [record]);
   const gps = rows.find((r) => r.type === 'GPS')?.raw?.answer;
@@ -32,10 +44,10 @@ export default function RecordDetail({ record, flags, index, api, position, onPr
     return () => { if (back && typeof back.focus === 'function') back.focus(); };
   }, []);
 
-  useEffect(() => { setQ(''); setPhoto({ url: null, error: false, loading: false }); setCopied(false); }, [record]);
-  useEffect(() => () => { if (photo.url) URL.revokeObjectURL(photo.url); }, [photo.url]);
+  useEffect(() => { setQ(''); setLight(null); setCopied(false); }, [record]);
   useEffect(() => {
     const onKey = (e) => {
+      if (lightRef.current) return; // the photo viewer handles its own keys
       if (e.key === 'Tab' && dialogRef.current) { // keep Tab inside the dialog
         const f = [...dialogRef.current.querySelectorAll('button, a[href], input, [tabindex]:not([tabindex="-1"])')].filter((n) => !n.disabled);
         if (f.length === 0) return;
@@ -53,15 +65,6 @@ export default function RecordDetail({ record, flags, index, api, position, onPr
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose, onPrev, onNext]);
 
-  const loadPhoto = async () => {
-    setPhoto({ url: null, error: false, loading: true });
-    try {
-      const blob = await api.getPhotoBlob(index.list, index.id, index.photoName);
-      setPhoto({ url: URL.createObjectURL(blob), error: false, loading: false });
-    } catch {
-      setPhoto({ url: null, error: true, loading: false });
-    }
-  };
   const copy = async () => {
     try { await navigator.clipboard.writeText(record.survey_id); setCopied(true); } catch { /* clipboard unavailable */ }
   };
@@ -102,17 +105,23 @@ export default function RecordDetail({ record, flags, index, api, position, onPr
               {isLateSync(record) && <StatusBadge tone="neutral" title={t('luanda.admin.lateSyncHint')}>{t('luanda.admin.lateSync')}</StatusBadge>}
             </p>
           )}
-          {gps?.status === 'captured' && (
-            <a className="inline-flex items-center gap-1 text-sm text-primary hover:underline" target="_blank" rel="noopener noreferrer"
-              href={`https://www.google.com/maps?q=${gps.latitude},${gps.longitude}`}>
-              <MapPin className="w-4 h-4" />{t('luanda.admin.openMap')} (±{Math.round(gps.accuracy_m)} m)
-            </a>
-          )}
+          <div className="flex flex-wrap gap-1.5" aria-label={t('luanda.admin.gallery.facts')}>
+            {outletLabel(record) && <StatusBadge tone="warn">{outletLabel(record)}</StatusBadge>}
+            <StatusBadge tone="neutral">{enrich(record).municipality}</StatusBadge>
+            {durationText(record) && <StatusBadge tone="neutral">{t('luanda.admin.gallery.duration')}: {durationText(record)}</StatusBadge>}
+          </div>
           {index?.photoName && (
+            <PhotoThumb api={api} entry={index} fit="contain" lazy={false} onOpen={(url) => setLight({ url, name: index.photoName })} className="h-56 sm:h-72 w-full rounded-lg border border-gray-200" />
+          )}
+          {gps?.status === 'captured' && (
             <div className="space-y-1">
-              {!photo.url && <button type="button" onClick={loadPhoto} disabled={photo.loading} className="text-sm text-primary hover:underline">{photo.loading ? t('luanda.wizard.loading') : t('luanda.admin.showPhoto')}</button>}
-              {photo.error && <p role="alert" className="text-sm text-red-600">{t('luanda.admin.photoError')}</p>}
-              {photo.url && <img src={photo.url} alt={t('luanda.admin.photoAlt')} className="max-h-72 rounded-lg border" />}
+              <Suspense fallback={<div className="h-40 rounded-lg bg-gray-100 animate-pulse" />}>
+                <MiniMap lat={Number(gps.latitude)} lng={Number(gps.longitude)} accuracy={Number(gps.accuracy_m)} label={t('luanda.admin.gallery.gps')} />
+              </Suspense>
+              <a className="inline-flex items-center gap-1 text-sm text-primary hover:underline" target="_blank" rel="noopener noreferrer"
+                href={`https://www.google.com/maps?q=${gps.latitude},${gps.longitude}`}>
+                <MapPin className="w-4 h-4" />{t('luanda.admin.openMap')} (±{Math.round(gps.accuracy_m)} m)
+              </a>
             </div>
           )}
           {visible.length === 0 && <p className="text-sm text-gray-500">{t('luanda.admin.noMatch')}</p>}
@@ -135,6 +144,7 @@ export default function RecordDetail({ record, flags, index, api, position, onPr
           ))}
         </div>
       </div>
+      {light && <PhotoLightbox url={light.url} name={light.name} onClose={() => setLight(null)} />}
     </div>
   );
 }

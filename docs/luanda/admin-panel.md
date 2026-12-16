@@ -26,3 +26,6 @@ Status of the incremental refinement of `/home/admin`. The existing Africell/PCX
 
 ## Regression checklist for the user (pre-launch must behave as before)
 Data tab (province cards, table, search, detail modal, Excel export, delete), Analytics charts, Audities (if you have it), Pendentes (sync diagnostics), language switch, mobile width. Capture before/after screenshots with `scripts/admin-screenshots.mjs` (needs Playwright and a sign-in state saved by you).
+
+## Map view (`view=map`)
+Retail interviews with a captured GPS fix, coloured by outlet type (Q13), with legend toggles, a type x municipality table and a click-card (brands seen, interviewer, accuracy, photo on demand, open full record). Respects the shared filters. Interviews without GPS are counted, not shown. Dashed outline = accuracy above 50 m.

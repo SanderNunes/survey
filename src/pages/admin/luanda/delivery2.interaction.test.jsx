@@ -31,7 +31,7 @@ describe('Luanda tab sections', () => {
     wrap(<LuandaTab api={api} />);
     const nav = await screen.findByRole('navigation', { name: /Secções/ });
     const buttons = within(nav).getAllByRole('button');
-    expect(buttons.map((b) => b.textContent)).toEqual(['Resumo', 'Entrevistas', 'Análise', 'Qualidade', 'Equipa', 'Campanhas']);
+    expect(buttons.map((b) => b.textContent)).toEqual(['Resumo', 'Entrevistas', 'Mapa', 'Análise', 'Qualidade', 'Equipa', 'Campanhas']);
     expect(buttons[0].getAttribute('aria-current')).toBe('page');
     buttons[0].focus();
     await userEvent.tab();

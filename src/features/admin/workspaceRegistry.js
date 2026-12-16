@@ -4,7 +4,7 @@
 
 export const DEFAULT_WORKSPACE = 'prelaunch';
 
-const LUANDA_VIEWS = ['summary', 'records', 'analysis', 'quality', 'team', 'campaigns'];
+const LUANDA_VIEWS = ['summary', 'records', 'map', 'analysis', 'quality', 'team', 'campaigns'];
 
 /** @param {{luandaEnabled: boolean}} opts */
 export function buildRegistry({ luandaEnabled }) {

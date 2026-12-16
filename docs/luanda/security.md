@@ -86,3 +86,6 @@ The retail survey adds seller phone number, exact outlet GPS and branding photos
 
 ## Admin tab (Luanda)
 The admin tab reads personal data (seller phone, GPS, photos) of **all** interviewers. SharePoint decides access (site owners only; the in-app owner check is only a convenience). Keep the owner list short and MFA-protected. Changing the campaign mode writes to `Luanda_Campaigns` (owner-only list per the setup guide) and is re-read to verify; it stops only NEW interviews on devices once they reconnect.
+
+## Admin map (third-party tiles)
+The admin "Mapa" view draws interview GPS points with Leaflet over OpenStreetMap tiles. The browser requests map tiles from `tile.openstreetmap.org` for the area being viewed; **no survey data, ids or coordinates of interviews are sent** (points are drawn locally). Coordinates are never put in the URL. The photo is fetched from SharePoint with the admin's own token only when "Show photo" is clicked. If a Content-Security-Policy is introduced, `img-src` must allow `https://tile.openstreetmap.org` (or the tile provider is swapped in `src/pages/admin/luanda/MapView.jsx`). Needs InfoSec confirmation that this egress is acceptable.

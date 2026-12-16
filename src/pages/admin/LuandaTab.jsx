@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshCw } from 'lucide-react';
 import { useSharePoint } from '@/hooks/useSharePoint';
@@ -17,8 +17,12 @@ import AnalysisView from './luanda/AnalysisView';
 import FieldTeamView from './luanda/FieldTeamView';
 import RecordDetail from './luanda/RecordDetail';
 import CampaignControl from './luanda/CampaignControl';
+import { photoLoader } from './luanda/usePhoto';
 
-const VIEWS = ['summary', 'records', 'analysis', 'quality', 'team', 'campaigns'];
+// Leaflet is loaded only when the map view is opened.
+const MapView = lazy(() => import('./luanda/MapView'));
+
+const VIEWS = ['summary', 'records', 'map', 'analysis', 'quality', 'team', 'campaigns'];
 
 /** Admin view of the Luanda surveys. Reads live from SharePoint with the admin's own token. */
 export default function LuandaTab({ api: apiProp, view: viewProp, onViewChange }) {
@@ -36,6 +40,9 @@ export default function LuandaTab({ api: apiProp, view: viewProp, onViewChange }
   const [filters, setFiltersState] = useState({ ...EMPTY_FILTERS });
   const [idFilter, setIdFilter] = useState(null); // { ids:Set, label }
   const [detail, setDetail] = useState(null); // { id, list: [records] }
+
+  // Photos live only in memory while the admin looks at them.
+  useEffect(() => () => photoLoader.clear(), []);
 
   // Filter preferences belong to the signed-in account; free-text search is never stored.
   useEffect(() => { if (scope) setFiltersState({ ...EMPTY_FILTERS, ...loadFilters(scope) }); }, [scope]);
@@ -104,7 +111,12 @@ export default function LuandaTab({ api: apiProp, view: viewProp, onViewChange }
       )}
 
       {data && view === 'summary' && <SummaryView records={filtered} flags={flags} data={data} onPick={pick} onShowIds={showIds} filtersText={filtersText} />}
-      {data && view === 'records' && <RecordsView records={filtered} flags={flags} onOpen={open} onClear={clearAll} />}
+      {data && view === 'records' && <RecordsView records={filtered} flags={flags} onOpen={open} onClear={clearAll} index={data.index} api={api} />}
+      {data && view === 'map' && (
+        <Suspense fallback={<PageSkeleton label={t('luanda.wizard.loading')} />}>
+          <MapView records={filtered} index={data.index} api={api} onOpen={(rec) => open(rec, filtered.filter((r) => r.survey_type === 'luanda_retail'))} />
+        </Suspense>
+      )}
       {data && view === 'analysis' && <AnalysisView records={filtered} onShowIds={showIds} filtersText={filtersText} />}
       {data && view === 'quality' && <QualityDashboard data={scoped} flags={flags} sourceName="SharePoint" onShowIds={showIds} filtersText={filtersText} />}
       {data && view === 'team' && <FieldTeamView records={filtered} flags={flags} onPick={pick} onShowIds={showIds} filtersText={filtersText} />}
