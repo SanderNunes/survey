@@ -306,7 +306,7 @@ function RecordDetailModal({ record, onClose, province, getItemAttachments, down
               )}
               {record.TemGravacoes === 'Sim' && (
                 <span className="inline-flex items-center gap-1 text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full">
-                  <Mic className="w-3 h-3" /> Áudio
+                  <Mic className="w-3 h-3" /> {t('adminPending.audioBadge')}
                 </span>
               )}
             </div>
@@ -580,7 +580,7 @@ export default function AdminPage() {
   const handleRetryLocalSurvey = async (id) => {
     await db.surveys.update(id, { status: 'pending', retryCount: 0, nextRetryAt: null, lastError: null });
     await loadPendingLocalSurveys();
-    toast.success('Inquérito marcado para nova tentativa');
+    toast.success(t('adminPending.toastRetry'));
   };
 
   const handleRetryAllLocal = async () => {
@@ -589,7 +589,7 @@ export default function AdminPage() {
       .modify({ status: 'pending', retryCount: 0, nextRetryAt: null, lastError: null });
     await syncEngine.registerBackgroundSync();
     await loadPendingLocalSurveys();
-    toast.success('Todos os inquéritos marcados para nova tentativa');
+    toast.success(t('adminPending.toastRetryAll'));
   };
 
   const handleDeleteLocalSurvey = async () => {
@@ -598,7 +598,7 @@ export default function AdminPage() {
     await db.audioBlobs.where('surveyId').equals(confirmDeleteLocal.surveyId).delete();
     setConfirmDeleteLocal(null);
     await loadPendingLocalSurveys();
-    toast.success('Inquérito local eliminado');
+    toast.success(t('adminPending.toastDeleted'));
   };
 
   const handleExportLocalSurvey = async (survey) => {
@@ -632,9 +632,9 @@ export default function AdminPage() {
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      toast.success('Inquérito local exportado');
+      toast.success(t('adminPending.toastExported'));
     } catch (err) {
-      toast.error(`Erro ao exportar inquérito local: ${err.message}`);
+      toast.error(t('adminPending.toastExportError', { message: err.message }));
     }
   };
 
@@ -1181,7 +1181,7 @@ export default function AdminPage() {
                 }`}
               >
                 <Shield className="w-4 h-4" />
-                <span className="inline">Audities</span>
+                <span className="inline">{t('adminPending.auditsTab')}</span>
               </button>
             )}
             <button
@@ -1191,7 +1191,7 @@ export default function AdminPage() {
               }`}
             >
               <Clock className="w-4 h-4" />
-              <span className="inline">Pendentes</span>
+              <span className="inline">{t('adminPending.pendingTab')}</span>
               {pendingLocalSurveys.length > 0 && (
                 <span className="min-w-[18px] h-[18px] flex items-center justify-center rounded-full text-[10px] font-bold bg-orange-500 text-white px-1">
                   {pendingLocalSurveys.length}
@@ -1232,7 +1232,7 @@ export default function AdminPage() {
             {syncDiagnostics && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Última sincronização</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">{t('adminPending.lastSync')}</p>
                   <p className="text-sm font-medium text-gray-800 mt-1">
                     {syncDiagnostics.lastSynced
                       ? new Date(syncDiagnostics.lastSynced).toLocaleString(localeTag, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
@@ -1240,17 +1240,17 @@ export default function AdminPage() {
                   </p>
                 </div>
                 <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Armazenamento</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">{t('adminPending.storage')}</p>
                   <p className="text-sm font-medium text-gray-800 mt-1">
                     {syncDiagnostics.quota
                       ? `${syncDiagnostics.quota.usageMB} / ${syncDiagnostics.quota.quotaMB} MB (${Math.round((syncDiagnostics.quota.usageRatio || 0) * 100)}%)`
                       : '—'}
                   </p>
-                  {syncDiagnostics.quota?.isCritical && <p className="text-xs text-red-500 mt-0.5">Crítico — sincronize já</p>}
-                  {syncDiagnostics.quota?.isWarning && !syncDiagnostics.quota?.isCritical && <p className="text-xs text-orange-500 mt-0.5">Aviso</p>}
+                  {syncDiagnostics.quota?.isCritical && <p className="text-xs text-red-500 mt-0.5">{t('adminPending.critical')}</p>}
+                  {syncDiagnostics.quota?.isWarning && !syncDiagnostics.quota?.isCritical && <p className="text-xs text-orange-500 mt-0.5">{t('adminPending.warning')}</p>}
                 </div>
                 <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">Áudio por enviar</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-gray-400">{t('adminPending.audioToSend')}</p>
                   <p className="text-3xl font-bold text-gray-900 mt-1">{syncDiagnostics.unsyncedAudio ?? 0}</p>
                 </div>
               </div>
@@ -1259,7 +1259,7 @@ export default function AdminPage() {
             {/* Action bar */}
             <div className="flex items-center justify-between gap-2">
               <p className="text-sm text-gray-500">
-                Inquéritos guardados neste dispositivo que ainda não foram enviados para o servidor.
+                {t('adminPending.pendingIntro')}
               </p>
               <div className="flex items-center gap-2 flex-shrink-0">
                 <button
@@ -1267,7 +1267,7 @@ export default function AdminPage() {
                   className="flex items-center gap-1.5 text-sm text-gray-600 border border-gray-200 px-3 py-2 rounded-lg hover:bg-gray-50 transition-colors"
                 >
                   <RefreshCw className={`w-4 h-4 ${pendingLoading ? 'animate-spin' : ''}`} />
-                  <span className="hidden sm:inline">Atualizar</span>
+                  <span className="hidden sm:inline">{t('adminPending.refresh')}</span>
                 </button>
                 <button
                   onClick={handleRetryAllLocal}
@@ -1275,7 +1275,7 @@ export default function AdminPage() {
                   className="flex items-center gap-1.5 text-sm text-white bg-primary px-3 py-2 rounded-lg hover:bg-primary/90 disabled:opacity-40 transition-colors"
                 >
                   <RotateCcw className="w-4 h-4" />
-                  Tentar novamente todos
+                  {t('adminPending.retryAll')}
                 </button>
               </div>
             </div>
@@ -1289,37 +1289,37 @@ export default function AdminPage() {
               ) : pendingLocalSurveys.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-40 text-gray-400 space-y-2">
                   <Clock className="w-8 h-8 text-gray-300" />
-                  <p className="text-sm">Nenhum inquérito pendente neste dispositivo</p>
+                  <p className="text-sm">{t('adminPending.emptyPending')}</p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm text-left">
                     <thead className="bg-gray-50 border-b border-gray-200">
                       <tr>
-                        <th className="px-4 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Estado</th>
-                        <th className="px-4 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Província</th>
-                        <th className="px-4 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Criado em</th>
-                        <th className="px-4 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Tentativas</th>
-                        <th className="px-4 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">Próx. tentativa</th>
-                        <th className="px-4 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider max-w-[200px]">Último erro</th>
+                        <th className="px-4 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">{t('adminPending.colStatus')}</th>
+                        <th className="px-4 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">{t('adminPending.colProvince')}</th>
+                        <th className="px-4 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">{t('adminPending.colCreated')}</th>
+                        <th className="px-4 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">{t('adminPending.colAttempts')}</th>
+                        <th className="px-4 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">{t('adminPending.colNextRetry')}</th>
+                        <th className="px-4 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider max-w-[200px]">{t('adminPending.colLastError')}</th>
                         <th className="px-4 py-3 w-24" />
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
                       {pendingLocalSurveys.map(s => {
                         const statusBadge = s.status === 'pending'
-                          ? <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700">Pendente</span>
+                          ? <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700">{t('adminPending.stPending')}</span>
                           : s.status === 'syncing'
-                            ? <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700">A enviar…</span>
+                            ? <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700">{t('adminPending.stSyncing')}</span>
                           : s.status === 'audio_pending'
-                            ? <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-700">Só áudio</span>
+                            ? <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-700">{t('adminPending.stAudioOnly')}</span>
                           : s.status === 'sync_failed'
-                            ? <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-700">Com erro</span>
-                            : <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700">Bloqueado</span>;
+                            ? <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-700">{t('adminPending.stFailed')}</span>
+                            : <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700">{t('adminPending.stBlocked')}</span>;
                         const nextRetry = s.nextRetryAt
                           ? new Date(s.nextRetryAt) > new Date()
                             ? new Date(s.nextRetryAt).toLocaleTimeString(localeTag, { hour: '2-digit', minute: '2-digit' })
-                            : 'Imediato'
+                            : t('adminPending.immediate')
                           : '—';
                         return (
                           <tr key={s.id} className="hover:bg-gray-50">
@@ -1338,7 +1338,7 @@ export default function AdminPage() {
                                 <button
                                   onClick={() => handleExportLocalSurvey(s)}
                                   className="text-gray-400 hover:text-blue-500 transition-colors"
-                                  title="Exportar para suporte"
+                                  title={t('adminPending.exportForSupport')}
                                 >
                                   <Download className="w-4 h-4" />
                                 </button>
@@ -1346,14 +1346,14 @@ export default function AdminPage() {
                                   onClick={() => handleRetryLocalSurvey(s.id)}
                                   disabled={s.status === 'pending'}
                                   className="text-gray-400 hover:text-primary disabled:opacity-30 transition-colors"
-                                  title="Tentar novamente"
+                                  title={t('adminPending.retry')}
                                 >
                                   <RotateCcw className="w-4 h-4" />
                                 </button>
                                 <button
                                   onClick={() => setConfirmDeleteLocal({ id: s.id, surveyId: s.surveyId })}
                                   className="text-gray-400 hover:text-red-500 transition-colors"
-                                  title="Eliminar"
+                                  title={t('adminPending.delete')}
                                 >
                                   <Trash2 className="w-4 h-4" />
                                 </button>
@@ -1379,7 +1379,7 @@ export default function AdminPage() {
             {syncDiagnostics?.recentLog?.length > 0 && (
               <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
                 <div className="px-4 py-2.5 border-b border-gray-100 bg-gray-50/50">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Registo de sincronização recente</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">{t('adminPending.recentSyncLog')}</p>
                 </div>
                 <div className="max-h-56 overflow-y-auto divide-y divide-gray-50">
                   {syncDiagnostics.recentLog.map((log) => (

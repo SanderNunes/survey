@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 
 // MenuItem component for emails
 const EmailItem = ({ email, onClick }) => {
+  const { t } = useTranslation();
   const formatDate = (dateString) => {
     const date = new Date(dateString);
     const now = new Date();
@@ -14,9 +15,10 @@ const EmailItem = ({ email, onClick }) => {
     const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
     const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
-    if (diffMins < 60) return `${diffMins} minutes ago`;
-    if (diffHours < 24) return `${diffHours} hours ago`;
-    return `${diffDays} days ago`;
+    if (diffMins < 1) return t('emailMenu.now');
+    if (diffMins < 60) return t('emailMenu.minutes', { count: diffMins });
+    if (diffHours < 24) return t('emailMenu.hours', { count: diffHours });
+    return t('emailMenu.days', { count: diffDays });
   };
 
   return (
@@ -34,14 +36,14 @@ const EmailItem = ({ email, onClick }) => {
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
           <p className={`text-sm truncate ${!email.isRead ? 'font-semibold text-gray-900' : 'font-medium text-gray-700'}`}>
-            {email.subject || 'No Subject'}
+            {email.subject || t('emailMenu.noSubject')}
           </p>
           {email.importance === 'high' && (
             <AlertCircle className="h-4 w-4 text-red-500 flex-shrink-0" />
           )}
         </div>
         <p className="text-xs text-gray-600 truncate">
-          From: {email.from?.emailAddress?.name || email.from?.emailAddress?.address || 'Unknown'}
+          {t('emailMenu.from', { name: email.from?.emailAddress?.name || email.from?.emailAddress?.address || t('emailMenu.unknown') })}
         </p>
         <div className="flex items-center gap-1 text-xs text-gray-500 mt-1">
           <Clock className="h-3 w-3" />
@@ -59,10 +61,11 @@ const EmailItem = ({ email, onClick }) => {
 
 // Filter buttons component
 const FilterButtons = ({ activeFilter, onFilterChange, dateRange, onDateRangeChange }) => {
+  const { t } = useTranslation();
   const statusFilters = [
-    { key: 'all', label: 'All' },
-    { key: 'unread', label: 'Unread' },
-    { key: 'important', label: 'Important' }
+    { key: 'all', label: t('emailMenu.all') },
+    { key: 'unread', label: t('emailMenu.unread') },
+    { key: 'important', label: t('emailMenu.important') }
   ];
 
   const dateRanges = [
@@ -173,6 +176,7 @@ const filterVariants = {
 };
 
 export default function EmailNotificationMenu({ email = [], unreadCounts = 0 }) {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [emails, setEmails] = useState(email);
   const [loading, setLoading] = useState(false);
@@ -267,9 +271,7 @@ export default function EmailNotificationMenu({ email = [], unreadCounts = 0 }) 
         setTimeout(() => {
           // Ask user which method they prefer
           const userChoice = confirm(
-            'Would you like to open this email in:\n\n' +
-            'OK = Outlook Web App (browser)\n' +
-            'Cancel = Default email client'
+            t('emailMenu.chooseOpen')
           );
 
           if (userChoice) {
@@ -289,7 +291,7 @@ export default function EmailNotificationMenu({ email = [], unreadCounts = 0 }) 
 
       if (navigator.clipboard) {
         navigator.clipboard.writeText(emailText).then(() => {
-          alert('Email details copied to clipboard!');
+          alert(t('emailMenu.copied'));
         });
       } else {
         // Fallback for older browsers
@@ -304,7 +306,7 @@ export default function EmailNotificationMenu({ email = [], unreadCounts = 0 }) 
             document.body.removeChild(textArea);
           }
         }
-        alert('Email details copied to clipboard!');
+        alert(t('emailMenu.copied'));
       }
     }
   };
@@ -322,7 +324,7 @@ export default function EmailNotificationMenu({ email = [], unreadCounts = 0 }) 
       <button
         onClick={() => setIsOpen(true)}
         className="relative text-white px-4 py-2 hover:bg-white hover:bg-opacity-10 rounded-lg transition-all duration-300 ease-out transform hover:scale-105 active:scale-95"
-        aria-label="Open email notifications"
+        aria-label={t('emailMenu.openLabel')}
       >
         <Bell className="h-5 w-5" />
         {(unreadCount > 0) && (
@@ -363,11 +365,11 @@ export default function EmailNotificationMenu({ email = [], unreadCounts = 0 }) 
     animate="visible"
     className="flex justify-between items-center p-3 sm:p-4 border-b border-gray-200 bg-gradient-to-r from-white to-gray-50"
   >
-    <h3 className="font-semibold text-base sm:text-lg">Notifications</h3>
+    <h3 className="font-semibold text-base sm:text-lg">{t('emailMenu.title')}</h3>
     <button
       onClick={() => setIsOpen(false)}
       className="p-1 rounded-full hover:bg-gray-100 transition-colors focus:outline-none focus:ring-2 focus:ring-gray-300"
-      aria-label="Close notifications"
+      aria-label={t('emailMenu.closeLabel')}
     >
       <X className="h-5 w-5 sm:h-6 sm:w-6" />
     </button>
@@ -393,17 +395,17 @@ export default function EmailNotificationMenu({ email = [], unreadCounts = 0 }) 
     {loading ? (
       <div className="flex items-center justify-center p-6 sm:p-8">
         <Loader2 className="h-5 w-5 sm:h-6 sm:w-6 animate-spin text-primary-600" />
-        <span className="ml-2 text-sm sm:text-base text-gray-600">Loading emails...</span>
+        <span className="ml-2 text-sm sm:text-base text-gray-600">{t('emailMenu.loading')}</span>
       </div>
     ) : error ? (
       <div className="p-3 sm:p-4 text-center text-red-600">
-        <p className="text-xs sm:text-sm">Error loading emails:</p>
+        <p className="text-xs sm:text-sm">{t('emailMenu.error')}</p>
         <p className="text-xs mt-1">{error}</p>
       </div>
     ) : filteredEmails.length === 0 ? (
       <div className="p-6 sm:p-8 text-center text-gray-500">
         <Mail className="h-10 w-10 sm:h-12 sm:w-12 mx-auto mb-2 opacity-50" />
-        <p className="text-sm sm:text-base">No emails found</p>
+        <p className="text-sm sm:text-base">{t('emailMenu.empty')}</p>
       </div>
     ) : (
       <div className="pb-4">

@@ -44,6 +44,7 @@ import LoadingSkeleton from "./components/LoadingSkeleton";
 import { useAuthWatchdog, ResetButton } from "./hooks/useAuthWatchdog";
 import { Toaster } from "react-hot-toast";
 import ErrorBoundary from "./components/ErrorBoundary";
+import i18n from "@/i18n";
 import { authService } from "./services/auth.service";
 
 let authBootstrapPromise = null;
@@ -107,7 +108,7 @@ useEffect(() => {
         if (!cancelled) setMsalInstance(instance);
       } catch (err) {
         console.error("MSAL initialization failed:", err);
-        if (!cancelled) setError("Authentication service is currently unavailable.");
+        if (!cancelled) setError(i18n.t("appBoot.authUnavailable"));
       }
     };
 
@@ -120,7 +121,7 @@ useEffect(() => {
   if (error) {
     return (
       <div className="flex flex-col items-center justify-center w-screen h-screen bg-gray-50 text-center px-4">
-        <h1 className="text-xl font-semibold text-red-500 mb-2">Error</h1>
+        <h1 className="text-xl font-semibold text-red-500 mb-2">{i18n.t("appBoot.errorTitle")}</h1>
         <p className="text-gray-600">{error}</p>
       </div>
     );

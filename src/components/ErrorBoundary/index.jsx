@@ -1,4 +1,5 @@
 import { Component } from 'react';
+import i18n from '@/i18n';
 
 export default class ErrorBoundary extends Component {
   constructor(props) {
@@ -30,22 +31,22 @@ export default class ErrorBoundary extends Component {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
               </svg>
             </div>
-            <h1 className="text-lg font-semibold text-gray-800 mb-2">Erro inesperado</h1>
+            <h1 className="text-lg font-semibold text-gray-800 mb-2">{i18n.t('errorBoundary.title')}</h1>
             <p className="text-sm text-gray-500 mb-6">
-              Ocorreu um problema na aplicação. Pode tentar novamente ou recarregar a página.
+              {i18n.t('errorBoundary.body')}
             </p>
             <div className="flex gap-3 justify-center">
               <button
                 onClick={this.handleReset}
                 className="px-5 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
               >
-                Tentar novamente
+                {i18n.t('errorBoundary.retry')}
               </button>
               <button
                 onClick={() => window.location.reload()}
                 className="px-5 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors"
               >
-                Recarregar página
+                {i18n.t('errorBoundary.reload')}
               </button>
             </div>
           </div>

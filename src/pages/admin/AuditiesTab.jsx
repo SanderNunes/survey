@@ -1,28 +1,31 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { RefreshCw, ChevronDown, ChevronUp, Search, AlertTriangle, CheckCircle, XCircle, Clock, User, RotateCcw } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useSharePoint } from '@/hooks/useSharePoint';
 
 // ── Action type badge config ──────────────────────────────────────────────────
 
 const ACTION_META = {
-  survey_opened:          { label: 'Opened',           color: 'bg-blue-100 text-blue-700'    },
-  survey_completed:       { label: 'Completed',         color: 'bg-green-100 text-green-700'  },
-  survey_saved_offline:   { label: 'Saved Offline',     color: 'bg-yellow-100 text-yellow-700'},
-  sync_started:           { label: 'Sync Started',      color: 'bg-gray-100 text-gray-600'    },
-  sync_succeeded:         { label: 'Sync OK',           color: 'bg-emerald-100 text-emerald-700'},
-  sync_failed:            { label: 'Sync Failed',       color: 'bg-red-100 text-red-700'      },
-  submission_confirmed:   { label: 'Confirmed',         color: 'bg-emerald-100 text-emerald-700'},
-  retry_triggered:        { label: 'Retry',             color: 'bg-orange-100 text-orange-700'},
-  duplicate_detected:     { label: 'Duplicate',         color: 'bg-purple-100 text-purple-700'},
-  audio_upload_started:   { label: 'Audio Start',       color: 'bg-sky-100 text-sky-700'      },
-  audio_upload_completed: { label: 'Audio OK',          color: 'bg-sky-100 text-sky-700'      },
-  audio_upload_failed:    { label: 'Audio Failed',      color: 'bg-red-100 text-red-700'      },
-  storage_warning:        { label: 'Storage Warn',      color: 'bg-amber-100 text-amber-700'  },
-  storage_critical:       { label: 'Storage Critical',  color: 'bg-red-200 text-red-800'      },
+  survey_opened:          { labelKey: 'opened',           color: 'bg-blue-100 text-blue-700'    },
+  survey_completed:       { labelKey: 'completed',         color: 'bg-green-100 text-green-700'  },
+  survey_saved_offline:   { labelKey: 'savedOffline',     color: 'bg-yellow-100 text-yellow-700'},
+  sync_started:           { labelKey: 'syncStarted',      color: 'bg-gray-100 text-gray-600'    },
+  sync_succeeded:         { labelKey: 'syncOk',           color: 'bg-emerald-100 text-emerald-700'},
+  sync_failed:            { labelKey: 'syncFailed',       color: 'bg-red-100 text-red-700'      },
+  submission_confirmed:   { labelKey: 'confirmed',         color: 'bg-emerald-100 text-emerald-700'},
+  retry_triggered:        { labelKey: 'retry',             color: 'bg-orange-100 text-orange-700'},
+  duplicate_detected:     { labelKey: 'duplicate',         color: 'bg-purple-100 text-purple-700'},
+  audio_upload_started:   { labelKey: 'audioStart',       color: 'bg-sky-100 text-sky-700'      },
+  audio_upload_completed: { labelKey: 'audioOk',          color: 'bg-sky-100 text-sky-700'      },
+  audio_upload_failed:    { labelKey: 'audioFailed',      color: 'bg-red-100 text-red-700'      },
+  storage_warning:        { labelKey: 'storageWarn',      color: 'bg-amber-100 text-amber-700'  },
+  storage_critical:       { labelKey: 'storageCritical',  color: 'bg-red-200 text-red-800'      },
 };
 
 function ActionBadge({ type }) {
-  const meta = ACTION_META[type] || { label: type, color: 'bg-gray-100 text-gray-600' };
+  const { t } = useTranslation();
+  const found = ACTION_META[type];
+  const meta = found ? { label: t(`auditTab.actions.${found.labelKey}`), color: found.color } : { label: type, color: 'bg-gray-100 text-gray-600' };
   return (
     <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium ${meta.color}`}>
       {meta.label}
@@ -90,6 +93,7 @@ function StatCard({ icon: Icon, label, value, sub, color = 'text-gray-800', bgCo
 // ── Main component ────────────────────────────────────────────────────────────
 
 export default function AuditiesTab() {
+  const { t } = useTranslation();
   const { getAuditLogs } = useSharePoint();
 
   const [logs, setLogs]         = useState([]);
@@ -161,8 +165,8 @@ export default function AuditiesTab() {
       {/* Header row */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-base font-semibold text-gray-800">Audit Trail</h2>
-          <p className="text-xs text-gray-400 mt-0.5">Survey_Audit_Log — SharePoint</p>
+          <h2 className="text-base font-semibold text-gray-800">{t('auditTab.title')}</h2>
+          <p className="text-xs text-gray-400 mt-0.5">{t('auditTab.source')}</p>
         </div>
         <button
           onClick={fetchLogs}
@@ -170,7 +174,7 @@ export default function AuditiesTab() {
           className="flex items-center gap-1.5 text-sm text-gray-600 border border-gray-200 px-3 py-2 rounded-lg hover:bg-gray-50 transition-colors"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-          Refresh
+          {t('auditTab.refresh')}
         </button>
       </div>
 
@@ -182,37 +186,37 @@ export default function AuditiesTab() {
 
       {/* Summary KPI cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <StatCard icon={CheckCircle} label="Surveys Completed" value={totalCompleted}  color="text-green-700"  bgColor="bg-green-50" />
-        <StatCard icon={CheckCircle} label="Submitted to SP"   value={totalConfirmed}  color="text-emerald-700"/>
-        <StatCard icon={RotateCcw}   label="Errors → Recovered" value={recovered}      color="text-orange-600" sub={`${totalSyncFailed} total sync errors`} />
-        <StatCard icon={XCircle}     label="Permanent Failures" value={permanent}      color="text-red-600"    bgColor={permanent > 0 ? 'bg-red-50' : 'bg-white'} />
+        <StatCard icon={CheckCircle} label={t('auditTab.kpiCompleted')} value={totalCompleted}  color="text-green-700"  bgColor="bg-green-50" />
+        <StatCard icon={CheckCircle} label={t('auditTab.kpiSubmitted')}   value={totalConfirmed}  color="text-emerald-700"/>
+        <StatCard icon={RotateCcw}   label={t('auditTab.kpiRecovered')} value={recovered}      color="text-orange-600" sub={t('auditTab.kpiSyncErrors', { count: totalSyncFailed })} />
+        <StatCard icon={XCircle}     label={t('auditTab.kpiPermanent')} value={permanent}      color="text-red-600"    bgColor={permanent > 0 ? 'bg-red-50' : 'bg-white'} />
       </div>
 
       {/* Per-surveyor breakdown */}
       <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
         <div className="px-4 py-3 border-b border-gray-100 flex items-center gap-2">
           <User className="w-4 h-4 text-gray-400" />
-          <h3 className="text-sm font-semibold text-gray-700">By Surveyor</h3>
-          <span className="ml-auto text-xs text-gray-400">{stats.length} surveyor(s)</span>
+          <h3 className="text-sm font-semibold text-gray-700">{t('auditTab.bySurveyor')}</h3>
+          <span className="ml-auto text-xs text-gray-400">{t('auditTab.surveyorCount', { count: stats.length })}</span>
         </div>
         {loading && stats.length === 0 ? (
           <div className="flex items-center justify-center h-24">
             <RefreshCw className="w-5 h-5 animate-spin text-gray-300" />
           </div>
         ) : stats.length === 0 ? (
-          <p className="text-center text-sm text-gray-400 py-8">No audit logs found in SharePoint.</p>
+          <p className="text-center text-sm text-gray-400 py-8">{t('auditTab.noLogs')}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
               <thead className="bg-gray-50 border-b border-gray-200">
                 <tr>
-                  <th className="px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">Surveyor</th>
-                  <th className="px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wider text-center">Completed</th>
-                  <th className="px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wider text-center">Submitted</th>
-                  <th className="px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wider text-center">Sync Errors</th>
-                  <th className="px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wider text-center">Retries</th>
-                  <th className="px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wider text-center">Recovered</th>
-                  <th className="px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wider text-center">Perm. Failed</th>
+                  <th className="px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wider">{t('auditTab.colSurveyor')}</th>
+                  <th className="px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wider text-center">{t('auditTab.colCompleted')}</th>
+                  <th className="px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wider text-center">{t('auditTab.colSubmitted')}</th>
+                  <th className="px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wider text-center">{t('auditTab.colSyncErrors')}</th>
+                  <th className="px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wider text-center">{t('auditTab.colRetries')}</th>
+                  <th className="px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wider text-center">{t('auditTab.colRecovered')}</th>
+                  <th className="px-4 py-2.5 text-xs font-semibold text-gray-500 uppercase tracking-wider text-center">{t('auditTab.colPermFailed')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -263,7 +267,7 @@ export default function AuditiesTab() {
       <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
         <div className="px-4 py-3 border-b border-gray-100 flex flex-wrap items-center gap-2">
           <Clock className="w-4 h-4 text-gray-400 flex-shrink-0" />
-          <h3 className="text-sm font-semibold text-gray-700">Event Log</h3>
+          <h3 className="text-sm font-semibold text-gray-700">{t('auditTab.eventLog')}</h3>
 
           {/* Surveyor filter */}
           <select
@@ -271,7 +275,7 @@ export default function AuditiesTab() {
             onChange={e => { setFilterSurveyor(e.target.value); setLogPage(1); }}
             className="ml-auto text-xs border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/30"
           >
-            <option value="">All surveyors</option>
+            <option value="">{t('auditTab.allSurveyors')}</option>
             {surveyers.map(s => <option key={s} value={s}>{s}</option>)}
           </select>
 
@@ -281,7 +285,7 @@ export default function AuditiesTab() {
             onChange={e => { setFilterAction(e.target.value); setLogPage(1); }}
             className="text-xs border border-gray-200 rounded-lg px-2 py-1.5 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary/30"
           >
-            <option value="">All actions</option>
+            <option value="">{t('auditTab.allActions')}</option>
             {actionTypes.map(a => <option key={a} value={a}>{a}</option>)}
           </select>
 
@@ -290,14 +294,14 @@ export default function AuditiesTab() {
             <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
             <input
               type="text"
-              placeholder="Search…"
+              placeholder={t('auditTab.searchPlaceholder')}
               value={search}
               onChange={e => { setSearch(e.target.value); setLogPage(1); }}
               className="pl-7 pr-3 py-1.5 text-xs border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 bg-gray-50 w-40"
             />
           </div>
 
-          <span className="text-xs text-gray-400">{filtered.length} entries</span>
+          <span className="text-xs text-gray-400">{t('auditTab.entries', { count: filtered.length })}</span>
         </div>
 
         {loading && logs.length === 0 ? (
@@ -305,20 +309,20 @@ export default function AuditiesTab() {
             <RefreshCw className="w-5 h-5 animate-spin text-gray-300" />
           </div>
         ) : filtered.length === 0 ? (
-          <p className="text-center text-sm text-gray-400 py-8">No entries match the current filters.</p>
+          <p className="text-center text-sm text-gray-400 py-8">{t('auditTab.noMatch')}</p>
         ) : (
           <>
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
                 <thead className="bg-gray-50 border-b border-gray-200">
                   <tr>
-                    <th className="px-4 py-2.5 text-gray-500 font-semibold uppercase tracking-wider">Timestamp</th>
-                    <th className="px-4 py-2.5 text-gray-500 font-semibold uppercase tracking-wider">Surveyor</th>
-                    <th className="px-4 py-2.5 text-gray-500 font-semibold uppercase tracking-wider">Action</th>
-                    <th className="px-4 py-2.5 text-gray-500 font-semibold uppercase tracking-wider">Survey ID</th>
-                    <th className="px-4 py-2.5 text-gray-500 font-semibold uppercase tracking-wider">Province</th>
-                    <th className="px-4 py-2.5 text-gray-500 font-semibold uppercase tracking-wider">Network</th>
-                    <th className="px-4 py-2.5 text-gray-500 font-semibold uppercase tracking-wider">Retries</th>
+                    <th className="px-4 py-2.5 text-gray-500 font-semibold uppercase tracking-wider">{t('auditTab.colTimestamp')}</th>
+                    <th className="px-4 py-2.5 text-gray-500 font-semibold uppercase tracking-wider">{t('auditTab.colSurveyor')}</th>
+                    <th className="px-4 py-2.5 text-gray-500 font-semibold uppercase tracking-wider">{t('auditTab.colAction')}</th>
+                    <th className="px-4 py-2.5 text-gray-500 font-semibold uppercase tracking-wider">{t('auditTab.colSurveyId')}</th>
+                    <th className="px-4 py-2.5 text-gray-500 font-semibold uppercase tracking-wider">{t('auditTab.colProvince')}</th>
+                    <th className="px-4 py-2.5 text-gray-500 font-semibold uppercase tracking-wider">{t('auditTab.colNetwork')}</th>
+                    <th className="px-4 py-2.5 text-gray-500 font-semibold uppercase tracking-wider">{t('auditTab.colRetries')}</th>
                     <th className="px-4 py-2.5 w-8" />
                   </tr>
                 </thead>
@@ -361,32 +365,32 @@ export default function AuditiesTab() {
                             <div className="rounded-lg bg-white border border-gray-200 p-3 space-y-2 text-xs">
                               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                                 <div>
-                                  <span className="text-gray-400 block">Full Survey ID</span>
+                                  <span className="text-gray-400 block">{t('auditTab.fullSurveyId')}</span>
                                   <span className="font-mono text-gray-600 break-all">{log.SurveyId || '—'}</span>
                                 </div>
                                 <div>
-                                  <span className="text-gray-400 block">Form Type</span>
+                                  <span className="text-gray-400 block">{t('auditTab.formType')}</span>
                                   <span className="text-gray-600">{log.FormType || '—'}</span>
                                 </div>
                                 <div>
-                                  <span className="text-gray-400 block">App Version</span>
+                                  <span className="text-gray-400 block">{t('auditTab.appVersion')}</span>
                                   <span className="text-gray-600">{log.AppVersion || '—'}</span>
                                 </div>
                                 <div>
-                                  <span className="text-gray-400 block">Offline at log time</span>
+                                  <span className="text-gray-400 block">{t('auditTab.offlineAtLog')}</span>
                                   <span className={log.CreatedFromOffline ? 'text-amber-600 font-medium' : 'text-gray-600'}>
-                                    {log.CreatedFromOffline ? 'Yes' : 'No'}
+                                    {log.CreatedFromOffline ? t('auditTab.yes') : t('auditTab.no')}
                                   </span>
                                 </div>
                                 <div>
-                                  <span className="text-gray-400 block">Sync Status</span>
+                                  <span className="text-gray-400 block">{t('auditTab.syncStatus')}</span>
                                   <span className="text-gray-600">{log.SyncStatus || '—'}</span>
                                 </div>
                               </div>
                               {log.ErrorDetails && (
                                 <div>
                                   <span className="text-red-400 block mb-1 flex items-center gap-1">
-                                    <AlertTriangle className="w-3 h-3" /> Error
+                                    <AlertTriangle className="w-3 h-3" /> {t('auditTab.errorLabel')}
                                   </span>
                                   <pre className="text-red-600 bg-red-50 rounded p-2 whitespace-pre-wrap break-all font-mono text-[10px]">
                                     {log.ErrorDetails}
@@ -395,7 +399,7 @@ export default function AuditiesTab() {
                               )}
                               {log.RawMetadataJson && log.RawMetadataJson !== '{}' && (
                                 <div>
-                                  <span className="text-gray-400 block mb-1">Metadata</span>
+                                  <span className="text-gray-400 block mb-1">{t('auditTab.metadata')}</span>
                                   <pre className="text-gray-600 bg-gray-50 rounded p-2 whitespace-pre-wrap break-all font-mono text-[10px]">
                                     {(() => { try { return JSON.stringify(JSON.parse(log.RawMetadataJson), null, 2); } catch { return log.RawMetadataJson; } })()}
                                   </pre>
@@ -415,7 +419,7 @@ export default function AuditiesTab() {
             {totalLogPages > 1 && (
               <div className="flex items-center justify-between px-4 py-2.5 border-t border-gray-100 bg-gray-50/50">
                 <p className="text-xs text-gray-400">
-                  Page {safePage} of {totalLogPages} · {filtered.length} entries
+                  {t('auditTab.pageOf', { page: safePage, total: totalLogPages, count: filtered.length })}
                 </p>
                 <div className="flex items-center gap-1">
                   <button onClick={() => setLogPage(p => Math.max(1, p - 1))} disabled={safePage === 1}

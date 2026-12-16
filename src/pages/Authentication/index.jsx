@@ -1,5 +1,6 @@
 // src/components/AuthenticationPage.jsx
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "@/hooks/useAuth";
 import LoginBanner from "../../assets/cuidar.jpg";
 import MicrosoftLogo from "../../assets/microsoft.png";
@@ -93,6 +94,7 @@ const TriangleGreen = ({ className = "", ...props }) => (
 );
 
 const AuthenticationPage = () => {
+  const { t } = useTranslation();
   const { login } = useAuth();
   const isAuthenticated = useIsAuthenticated();
 
@@ -107,7 +109,7 @@ const AuthenticationPage = () => {
         <img
           src={LoginBanner}
           className="h-full w-full object-cover"
-          alt="login-image"
+          alt={t("login.imageAlt")}
         />
       </div>
 
@@ -118,17 +120,17 @@ const AuthenticationPage = () => {
         <Pattern5 className="absolute bottom-[-40px] right-[-40px] w-64 opacity-80 block md:hidden" />
         <div className="space-y-4 w-full max-w-sm flex flex-col items-center">
           <h2 className="text-3xl md:text-5xl font-bold text-center text-gray-900 md:text-gray-900">
-            Welcome Back
+            {t("login.welcome")}
           </h2>
           <p className="text-lg md:text-xl text-gray-900 md:text-gray-500 text-center">
-            Sign in with your work account
+            {t("login.subtitle")}
           </p>
           <Button
             className="flex gap-3 bg-white h-12 my-6 p-2 border w-full border-gray-300 rounded-md hover:shadow-sm hover:shadow-gray-500 text-gray-600 justify-center items-center cursor-pointer"
             onClick={login}
           >
             <img src={MicrosoftLogo} className="w-5 h-5" alt="Microsoft" />
-            <span className="">Entrar</span>
+            <span className="">{t("login.signIn")}</span>
           </Button>
 
           <span className="scribble-lines block md:hidden">
