@@ -1154,7 +1154,7 @@ export default function AdminPage() {
           </div>
 
           {/* Main tab switcher */}
-          <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1 self-start sm:self-auto">
+          <div className="flex items-center gap-1 bg-gray-100 rounded-xl p-1 self-start sm:self-auto max-w-full overflow-x-auto [&>button]:shrink-0 [&>button]:whitespace-nowrap">
             <button
               onClick={() => setMainTab('data')}
               className={`flex items-center gap-2 px-3 sm:px-4 py-2 text-sm font-medium rounded-lg transition-all ${
@@ -1162,7 +1162,7 @@ export default function AdminPage() {
               }`}
             >
               <Table2 className="w-4 h-4" />
-              <span className="hidden xs:inline">{t('admin.tabs.data')}</span>
+              <span className="inline">{t('admin.tabs.data')}</span>
             </button>
             <button
               onClick={() => setMainTab('analytics')}
@@ -1171,7 +1171,7 @@ export default function AdminPage() {
               }`}
             >
               <BarChart2 className="w-4 h-4" />
-              <span className="hidden xs:inline">{t('admin.tabs.analytics')}</span>
+              <span className="inline">{t('admin.tabs.analytics')}</span>
             </button>
             {canSeeAudities && (
               <button
@@ -1181,7 +1181,7 @@ export default function AdminPage() {
                 }`}
               >
                 <Shield className="w-4 h-4" />
-                <span className="hidden xs:inline">Audities</span>
+                <span className="inline">Audities</span>
               </button>
             )}
             <button
@@ -1191,7 +1191,7 @@ export default function AdminPage() {
               }`}
             >
               <Clock className="w-4 h-4" />
-              <span className="hidden xs:inline">Pendentes</span>
+              <span className="inline">Pendentes</span>
               {pendingLocalSurveys.length > 0 && (
                 <span className="min-w-[18px] h-[18px] flex items-center justify-center rounded-full text-[10px] font-bold bg-orange-500 text-white px-1">
                   {pendingLocalSurveys.length}

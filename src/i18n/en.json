@@ -1499,7 +1499,8 @@
     "subtitle": "Regions Pre-Launch — {{date}}",
     "tabs": {
       "data": "Data",
-      "analytics": "Analytics"
+      "analytics": "Analytics",
+      "luanda": "Luanda"
     },
     "access": "Access denied. This area is reserved for site administrators.",
     "responses": "responses",
@@ -1579,6 +1580,11 @@
       "searchPlaceholder": "Search province, municipality, operator…",
       "records": "{{count}} answer(s)",
       "recordsFiltered": "{{filtered}} of {{total}} answers"
+    },
+    "workspaces": {
+      "label": "Survey workspaces",
+      "prelaunch": "Pre-launch",
+      "luanda": "Luanda Market Survey"
     }
   },
   "analytics": {
@@ -1899,6 +1905,483 @@
       "InsightPrincipal": "🎤 In 30–60 seconds: What is the biggest problem with your current network? What would make you switch to a new operator? Which plan/bundle do you use with Unitel?",
       "InteresseDiscussao": "Are you interested in participating in a paid discussion about telecoms in your area?",
       "NumeroTelefone": "Phone number (optional — contact only if selected for paid discussion)"
+    }
+  },
+  "luanda": {
+    "picker": {
+      "heading": "Escolha o inquérito",
+      "customerTitle": "Inquérito a Clientes",
+      "customerDesc": "Mercado de Luanda: perfil, operadoras, recargas e dinheiro móvel.",
+      "prelaunchTitle": "Pré-lançamento",
+      "prelaunchDesc": "Inquérito de pré-lançamento (Namibe).",
+      "retailTitle": "Inquérito a Pontos de Venda",
+      "retailDesc": "Mercado de Luanda: recargas, SIMs, recomendação, dinheiro móvel e localização.",
+      "hello": "Olá, {{name}}",
+      "start": "Iniciar",
+      "resume": "Retomar",
+      "inProgress": "Em curso neste dispositivo",
+      "pending": "{{count}} por enviar",
+      "sync": "Sincronização",
+      "others": "Outros",
+      "adminOnly": "Para administradores"
+    },
+    "wizard": {
+      "progress": "Pergunta {{current}} de {{total}}",
+      "previous": "Anterior",
+      "next": "Seguinte",
+      "toReview": "Rever respostas",
+      "select": "Seleccione uma opção",
+      "specify": "Por favor, especifique",
+      "textPlaceholder": "Escreva a resposta",
+      "selectMany": "Pode seleccionar várias opções",
+      "selectOne": "Seleccione uma opção",
+      "exclusiveHint": "Esta opção exclui as outras",
+      "online": "Online",
+      "offline": "Offline",
+      "loading": "A carregar…"
+    },
+    "review": {
+      "title": "Rever respostas",
+      "intro": "Confirme as respostas antes de concluir.",
+      "edit": "Editar",
+      "unanswered": "Sem resposta",
+      "autofilled": "Preenchido automaticamente",
+      "warningsTitle": "Atenção",
+      "errorsTitle": "Por corrigir",
+      "finish": "Concluir inquérito",
+      "finishing": "A guardar…",
+      "back": "Voltar às perguntas"
+    },
+    "resume": {
+      "title": "Inquérito em curso",
+      "body": "Existe um inquérito por terminar neste dispositivo, iniciado em {{date}}.",
+      "resume": "Retomar",
+      "discard": "Descartar",
+      "incompatibleTitle": "Rascunho de outra versão",
+      "incompatibleBody": "Este rascunho foi iniciado com uma versão diferente do questionário e não pode ser retomado. Pode descartá-lo.",
+      "confirmDiscard": "Descartar este rascunho? Esta acção não pode ser anulada.",
+      "unreadableTitle": "Rascunho não legível",
+      "unreadableBody": "Existe um rascunho neste dispositivo que não foi possível ler. Para não o substituir por engano, não é iniciado um novo inquérito. Se confirmar, o rascunho é descartado."
+    },
+    "done": {
+      "title": "Inquérito concluído",
+      "body": "Inquérito guardado neste dispositivo. Pendente de sincronização.",
+      "pending": "{{count}} inquérito(s) por sincronizar neste dispositivo",
+      "otherUsers": "{{count}} registo(s) pendente(s) de outro utilizador neste dispositivo",
+      "newSurvey": "Novo inquérito"
+    },
+    "errors": {
+      "required": "Resposta obrigatória.",
+      "other_required": "Especifique a opção \"Outro\".",
+      "too_short": "Resposta demasiado curta.",
+      "too_long": "Resposta demasiado longa.",
+      "invalid_pattern": "Formato inválido.",
+      "out_of_range": "Valor fora do intervalo permitido.",
+      "not_integer": "Indique um número inteiro.",
+      "gps_invalid": "Localização GPS inválida.",
+      "gps_exception_not_allowed": "Não é permitida excepção de GPS.",
+      "gps_exception_reason_required": "Indique o motivo da excepção de GPS.",
+      "photo_missing": "Fotografia obrigatória.",
+      "storage": "Não foi possível guardar no dispositivo.",
+      "session": "Sessão inválida. Inicie sessão novamente.",
+      "gps_low_accuracy": "Precisão do GPS insuficiente. Repita a captura.",
+      "gps_accuracy_warning": "Precisão do GPS moderada.",
+      "photo_invalid": "Fotografia inválida. Tire novamente.",
+      "possible_duplicate_phone": "Possível duplicado: mesmo telefone do vendedor.",
+      "possible_duplicate_location": "Possível duplicado: localização muito próxima."
+    },
+    "gps": {
+      "label": "Localização GPS",
+      "capture": "Capturar localização",
+      "retry": "Tentar novamente",
+      "capturing": "A obter localização…",
+      "captured": "Localização capturada",
+      "accuracy": "Precisão: ±{{m}} m",
+      "hint": "Aguarde alguns segundos, de preferência ao ar livre, para melhor precisão.",
+      "state": {
+        "accept": "Boa precisão",
+        "warn": "Precisão moderada. Se possível, repita a captura.",
+        "recapture": "Precisão insuficiente (superior a 50 m). Repita a captura."
+      },
+      "errors": {
+        "permission_denied": "Permissão de localização negada. Active a localização para este site nas definições do browser.",
+        "position_unavailable": "Não foi possível obter a posição. Tente num local aberto.",
+        "timeout": "Tempo esgotado ao obter a posição. Tente novamente.",
+        "unsupported": "Este dispositivo não suporta localização.",
+        "insecure_context": "A localização requer uma ligação segura (HTTPS)."
+      }
+    },
+    "photo": {
+      "take": "Tirar fotografia",
+      "retake": "Repetir fotografia",
+      "remove": "Remover",
+      "processing": "A processar fotografia…",
+      "guidance": "Fotografe o ponto de venda e a sua marca visível. Não inclua pessoas nem documentos de identificação.",
+      "attached": "Fotografia anexada",
+      "missing": "A fotografia guardada já não está disponível. Tire novamente.",
+      "errors": {
+        "type": "Formato não suportado. Use JPEG, PNG ou WebP.",
+        "size": "A imagem é demasiado grande (máximo 15 MB).",
+        "read": "Não foi possível processar a imagem.",
+        "storage": "Sem espaço para guardar a fotografia."
+      }
+    },
+    "grid": {
+      "progress": "{{done}} de {{total}} operadoras preenchidas"
+    },
+    "unit": {
+      "kz": "Kz"
+    },
+    "retail": {
+      "deviceNote": "Este dispositivo guarda temporariamente o telefone do vendedor, a localização e fotografias. Mantenha o bloqueio de ecrã activo."
+    },
+    "sync": {
+      "title": "Inquéritos neste dispositivo",
+      "syncNow": "Sincronizar agora",
+      "disabled": "Sincronização desactivada. Os inquéritos ficam guardados neste dispositivo.",
+      "empty": "Sem inquéritos guardados.",
+      "export": "Exportar pendentes",
+      "exportWarning": "O ficheiro exportado contém dados pessoais em texto simples (telefone, localização, fotografias). Guarde-o apenas num local seguro. Continuar?",
+      "type": {
+        "luanda_customer": "Cliente",
+        "luanda_retail": "Ponto de venda"
+      },
+      "status": {
+        "saved_on_device": "Guardado no dispositivo",
+        "syncing": "A sincronizar",
+        "attachments_pending": "Anexos pendentes",
+        "sync_pending": "Sincronização pendente",
+        "synced": "Sincronizado",
+        "retry_pending": "Nova tentativa pendente",
+        "action_required": "Requer intervenção",
+        "conflict": "Conflito"
+      },
+      "running": "A sincronizar…",
+      "offline": "Sem ligação: tentará novamente quando ficar online.",
+      "lastRun": "Última tentativa às {{time}}",
+      "noRunner": "A sincronização não arrancou neste ecrã. Abra o ecrã inicial e tente novamente."
+    },
+    "policy": {
+      "blockedTitle": "Não é possível iniciar um novo inquérito",
+      "no_session": "Inicie sessão com ligação à internet para poder iniciar inquéritos.",
+      "offline_period_expired": "O período máximo sem autenticação online expirou. Ligue-se à internet e inicie sessão novamente. Os inquéritos já guardados mantêm-se no dispositivo.",
+      "mode_cache_expired": "Não foi possível confirmar o estado da campanha. Ligue-se à internet.",
+      "campaign_paused": "A campanha está em pausa. Pode terminar rascunhos e sincronizar inquéritos já recolhidos.",
+      "campaign_disabled": "A campanha está desactivada. Pode terminar rascunhos e sincronizar inquéritos já recolhidos.",
+      "campaign_not_started": "A campanha ainda não começou."
+    },
+    "quality": {
+      "title": "Quality review",
+      "intro": "Load the file exported from the SharePoint lists. The data is read only in this browser and is neither sent nor stored. Flags are suggestions for a person to review, never automatic rejections.",
+      "chooseFile": "Choose exported file",
+      "readError": "The file could not be read.",
+      "loaded": "{{file}}: {{count}} interviews, {{flagged}} flagged",
+      "unreadable": "Unreadable rows: {{count}}",
+      "line": "line",
+      "conflicts": "Repeated ids with different content: {{count}}",
+      "flagsTitle": "Flags",
+      "all": "All",
+      "interviewers": "By interviewer",
+      "interviewer": "Interviewer",
+      "submitted": "Interviews",
+      "flagged": "Flagged",
+      "median": "Median duration",
+      "flaggedList": "Flagged interviews ({{count}})",
+      "exportFlagged": "Export flagged",
+      "none": "No flagged interviews."
+    },
+    "admin": {
+      "views": {
+        "summary": "Summary",
+        "records": "Interviews",
+        "analysis": "Analysis",
+        "quality": "Quality",
+        "team": "Team",
+        "campaigns": "Campaigns"
+      },
+      "sections": "Luanda survey sections",
+      "title": "Luanda Market Survey",
+      "subtitle": "Customer and retail outlet surveys · {{date}}",
+      "refresh": "Refresh",
+      "retry": "Try again",
+      "close": "Close",
+      "openPhoto": "Open photo",
+      "showPhoto": "Show photo",
+      "photoAlt": "Photo of the retail outlet",
+      "photoError": "The photo could not be opened.",
+      "loadError": "The SharePoint data could not be loaded.",
+      "partial": "Partial data: {{lists}} could not be read. The remaining data is shown.",
+      "modeError": "The mode could not be changed. Nothing was changed.",
+      "listMissing": "The list {{list}} was not found. Follow the SharePoint setup guide.",
+      "search": "Search by id or interviewer",
+      "searchAnswers": "Search id, interviewer or answer text",
+      "exportExcel": "Export Excel",
+      "exportFiltered": "Export filtered (Excel)",
+      "empty": "No records",
+      "count": "{{count}} records",
+      "flagCount": "{{count}} flags",
+      "col": {
+        "date": "Date",
+        "survey": "Survey",
+        "interviewer": "Interviewer",
+        "municipality": "Municipality",
+        "duration": "Duration",
+        "flags": "Flags",
+        "preview": "Answers"
+      },
+      "campaignHelp": "The mode only controls NEW interviews. Devices apply the change when they reconnect; offline they follow the last saved mode. Drafts and synchronisation keep working.",
+      "campaignNoteDefault": "If a device has never been able to read this mode it assumes “active” and marks interviews as “mode unknown”. This policy has not been reviewed yet.",
+      "campaignNoteGps": "The GPS limits in this list (GpsAcceptM, GpsWarnUntilM) are NOT applied by the app yet: it uses fixed values of 25 m and 50 m.",
+      "noCampaigns": "No campaigns configured.",
+      "unknownMode": "Unknown value “{{value}}”: treated as disabled.",
+      "mode": {
+        "active": "Active",
+        "paused": "Paused",
+        "disabled": "Disabled"
+      },
+      "confirmTitle": "Confirm change",
+      "confirmBody": "Change survey “{{survey}}” to “{{mode}}”?",
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "filters": "Filters",
+      "showing": "{{count}} of {{total}}",
+      "clear": "Clear filters",
+      "from": "From",
+      "to": "To",
+      "preset": {
+        "all": "All",
+        "today": "Today",
+        "7d": "7 days",
+        "30d": "30 days",
+        "custom": "Custom"
+      },
+      "allMunicipalities": "All municipalities",
+      "allInterviewers": "All interviewers",
+      "flaggedOnly": "Flagged only",
+      "kpi": {
+        "total": "Total",
+        "today": "Today",
+        "week": "Last 7 days",
+        "interviewers": "Active interviewers",
+        "flagged": "Flagged"
+      },
+      "deliveredOnly": "Only interviews already delivered to SharePoint are included; those still on devices are not shown. Days follow Angola time.",
+      "perDay": "Interviews per day (14 days)",
+      "byMunicipality": "By municipality",
+      "byInterviewer": "By interviewer",
+      "pageSize": "Records per page",
+      "searchQuestion": "Search question",
+      "pickQuestion": "Choose a question.",
+      "respondents": "{{count}} answers",
+      "stats": "Minimum {{min}} · Median {{median}} · Maximum {{max}} · Mean {{mean}}",
+      "analysis": {
+        "byQuestion": "By question",
+        "byTheme": "By theme",
+        "soon": "next delivery",
+        "notMarketShare": "These figures describe the people interviewed. They are not actual market share.",
+        "byCross": "Cross-analysis"
+      },
+      "copyId": "Copy id",
+      "copied": "Copied",
+      "prev": "Previous",
+      "next": "Next",
+      "searchInRecord": "Search in this record",
+      "openMap": "Open in map",
+      "noMatch": "No answer matches.",
+      "lateSync": "Sent later",
+      "lateSyncHint": "Estimate: the item reached SharePoint well after the interview ended, which suggests offline collection. Not an exact record.",
+      "deliveredAfter": "Delivered {{minutes}} min after the interview ended",
+      "teamNote": "Descriptive figures per interviewer. A flag asks a person to review; it is not proof of misconduct.",
+      "team": {
+        "interviewer": "Interviewer",
+        "interviews": "Interviews",
+        "today": "Today",
+        "activeDays": "Active days",
+        "flagged": "Flagged",
+        "median": "Median duration",
+        "last": "Last interview",
+        "avgActive": "Average per active day",
+        "avgCalendar": "Average per calendar day"
+      },
+      "teamAvgNote": "Active day: a day with at least one interview. Calendar day: every day from the person's first to last interview (Angola time).",
+      "insights": {
+        "base": "Base: {{base}} interviews · {{answered}} answered · {{missing}} no answer or not applicable",
+        "small": "Small sample (fewer than 30): descriptive only.",
+        "tie": "tie",
+        "mean": "Mean (ordinal scale, descriptive): {{mean}}",
+        "opinion": "Africell among those with an opinion: {{pct}}% of {{n}} (excludes “Don't know”)",
+        "stats": "Min {{min}} · Median {{median}} · Max {{max}}{{unit}}",
+        "free": "{{count}} free (0)",
+        "noValues": "No values.",
+        "eligibility": "Who is included",
+        "export": "Export Excel",
+        "drill": "Click a bar to see the matching interviews.",
+        "selfReported": "Values reported by the people interviewed; they are not measurements.",
+        "noData": "No interviews to analyse with the current filters.",
+        "rowBase": "n={{n}}",
+        "excluded": "{{count}} interviews missing one of the two answers are left out. Percentages are per row, over the row base.",
+        "crossPick": "Cross-analysis",
+        "geoNote": "Number of interviews per municipality. It does not measure network coverage or market gaps.",
+        "noInterviews": "no interviews",
+        "groups": {
+          "customer": "Customers",
+          "retail": "Retail outlets",
+          "geography": "Geography"
+        },
+        "themes": {
+          "profile": {
+            "title": "Profile",
+            "question": "Who are we interviewing?"
+          },
+          "operators": {
+            "title": "Operators among respondents",
+            "question": "Which operators do they know and use, and how many per person?"
+          },
+          "main": {
+            "title": "Main operator",
+            "question": "Which operator do they mainly use for voice and data?"
+          },
+          "reasons": {
+            "title": "Reasons for choosing",
+            "question": "Why do they choose their main SIM operator?"
+          },
+          "satisfaction": {
+            "title": "Satisfaction",
+            "question": "How satisfied are they with each operator they use?"
+          },
+          "africell": {
+            "title": "Africell",
+            "question": "Who knows and uses Africell, and why or why not?"
+          },
+          "topup": {
+            "title": "Top-up and offers",
+            "question": "How do they top up and where do they see offers?"
+          },
+          "spend": {
+            "title": "Reported spend",
+            "question": "How much do they say they spend on voice and data?"
+          },
+          "mobilemoney": {
+            "title": "Mobile money",
+            "question": "Which accounts do they hold and what difficulties do they face?"
+          },
+          "ranking": {
+            "title": "Operator perception",
+            "question": "Which operator do they consider best on each aspect?"
+          },
+          "outlets": {
+            "title": "Outlets and operators",
+            "question": "Which operators do the surveyed outlets sell?"
+          },
+          "sales": {
+            "title": "Reported sales",
+            "question": "What sales and SIM prices do they report per operator?"
+          },
+          "stockouts": {
+            "title": "Stock-outs",
+            "question": "Which products ran out in the last 7 days?"
+          },
+          "recommend": {
+            "title": "Recommendation",
+            "question": "Which operator do they recommend to customers, and why?"
+          },
+          "rmm": {
+            "title": "Mobile money at outlets",
+            "question": "Which mobile-money services do they offer?"
+          },
+          "branding": {
+            "title": "Brand visibility",
+            "question": "Which brands are visible at the outlets?"
+          },
+          "geography": {
+            "title": "Interview distribution",
+            "question": "Where were the interviews carried out?"
+          }
+        },
+        "metrics": {
+          "multiSim": "Number of operators used per person",
+          "africellStatus": "Africell: aware and using?",
+          "mmAdoption": "Holds at least one mobile-money account",
+          "africellBranding": "Africell branding visible at the outlet"
+        },
+        "elig": {
+          "all": "All interviews of the survey",
+          "answeredUsed": "Those who answered the operators used (Q7)",
+          "mainOperator": "Those whose main operator (voice or data) is this one",
+          "usesOperator": "Those who use this operator (Q7)",
+          "answeredKnownUsed": "Those who answered known and used operators (Q6 and Q7)",
+          "knownNotUsedAfricell": "Knows Africell but does not use it (Q6 yes, Q7 no)",
+          "usesAfricell": "Uses Africell (Q7)",
+          "usesData": "Uses mobile data (Q9 not “I don't use data”)",
+          "answeredAccounts": "Those who answered the mobile-money accounts (Q18)",
+          "noAfrimoney": "Answered Q18 and has no Afrimoney",
+          "mmHolder": "Holds at least one account that qualifies for this question (Q18)",
+          "sellsAirtime": "Outlets selling this operator's airtime (Q1)",
+          "sellsSims": "Outlets selling this operator's SIMs (Q2)",
+          "sellsOperator": "Outlets selling this operator's airtime or SIMs (Q1 or Q2)",
+          "recommends": "Outlets recommending an operator (Q7 or Q8)",
+          "answeredBranding": "Outlets that answered visible branding (Q14)"
+        },
+        "labels": {
+          "yes": "Yes",
+          "no": "No",
+          "africellUses": "Knows and uses",
+          "africellUsedNotKnown": "Uses but did not list as known (to review)",
+          "africellKnownNotUsed": "Knows but does not use",
+          "africellNotKnown": "Does not know"
+        },
+        "cross": {
+          "municipality_x_voice": "Municipality × main operator (voice)",
+          "age_x_voice": "Age band × main operator (voice)",
+          "voice_x_satisfaction": "Main operator (voice) × satisfaction with it",
+          "voice_x_voice_spend": "Main operator (voice) × voice spend",
+          "data_x_data_spend": "Main operator (data) × data spend",
+          "age_x_mm": "Age band × holds a mobile-money account",
+          "sex_x_mm": "Sex × holds a mobile-money account",
+          "municipality_x_branding": "Municipality × Africell branding visible",
+          "recvoucher_x_evc": "Recommended operator (vouchers) × its reported EVC sales",
+          "branding_x_recvoucher": "Africell branding visible × operator recommended for vouchers",
+          "branding_x_recsim": "Africell branding visible × operator recommended for SIMs"
+        }
+      },
+      "charts": {
+        "table": "View as table",
+        "expand": "Expand chart",
+        "png": "Export PNG image",
+        "excel": "Export data (Excel)",
+        "customerRetail": "Customers and retail outlets",
+        "surveyType": "Survey type",
+        "trend": "Collection over time",
+        "byMunicipality": "Interviews by municipality",
+        "qualityStatus": "Record quality status",
+        "flagged": "Flagged",
+        "clean": "No flags",
+        "flagIndicators": "Quality indicators",
+        "flagNote": "An interview can carry several indicators. A flag asks for review; it is not proof of fraud.",
+        "duration": "Interview duration",
+        "durationNote": "Duration = recorded end minus start. Interviews without valid times are left out: {{count}}.",
+        "gps": "GPS accuracy (retail outlets)",
+        "gpsNote": "Accepted up to 25 m, warning up to 50 m, above 50 m must be repeated. No GPS: {{count}}.",
+        "byInterviewer": "Interviews by interviewer",
+        "activity": "Activity by day and hour",
+        "activityNote": "Based on recorded interviews (Angola time), not hours actually worked. Invalid times excluded: {{count}}.",
+        "customers": "Customers",
+        "retail": "Retail outlets",
+        "count": "Count",
+        "share": "%",
+        "interviews": "Interviews",
+        "category": "Category",
+        "range": "Range",
+        "view": "View",
+        "viewChart": "Chart",
+        "viewTable": "Table",
+        "scale": "Scale 1 to 5, least to most satisfied",
+        "noGpsNote": "No coordinates, photos or phone numbers in charts.",
+        "accept": "Accepted",
+        "warn": "Warning",
+        "recapture": "Repeat",
+        "interviewerN": "Interviewer {{n}}"
+      }
     }
   }
 }

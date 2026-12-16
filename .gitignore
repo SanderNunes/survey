@@ -30,3 +30,6 @@ env
 ".env.*"
 *.Identifier
 .playwright-mcp/
+# admin screenshots and sign-in state
+admin-screenshots/
+.admin-auth.json
