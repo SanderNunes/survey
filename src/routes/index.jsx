@@ -11,14 +11,17 @@ import CustomerSurvey from "@/pages/surveys/luanda/CustomerSurvey";
 import QualityReview from "@/pages/surveys/luanda/QualityReview";
 import RetailSurvey from "@/pages/surveys/luanda/RetailSurvey";
 import { LUANDA_SURVEYS_ENABLED } from "@/surveys/flags";
+import RouteError from "@/components/ErrorBoundary/RouteError";
 
 const router = createBrowserRouter([
   {
     path: "/",
     element: <AuthenticationPage />,
+    errorElement: <RouteError />,
   },
   {
     path: "/home/*",
+    errorElement: <RouteError />,
     element: (
       <PrivateRoute>
         <MainLayout />
