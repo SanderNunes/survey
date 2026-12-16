@@ -9,6 +9,7 @@ import { loadFilters, saveFilters } from '@/surveys/admin/filterStore';
 import { computeFlags } from '@/surveys/quality/indicators';
 import QualityDashboard from '@/pages/surveys/luanda/QualityDashboard';
 import PageSkeleton from '@/components/admin/PageSkeleton';
+import ErrorBoundary from '@/components/ErrorBoundary';
 import ErrorState from '@/components/admin/ErrorState';
 import FilterBar from './luanda/FilterBar';
 import SummaryView from './luanda/SummaryView';
@@ -20,7 +21,7 @@ import CampaignControl from './luanda/CampaignControl';
 import { photoLoader } from './luanda/usePhoto';
 
 // Leaflet is loaded only when the map view is opened.
-const MapView = lazy(() => import('./luanda/MapView'));
+const MapView = lazy(() => import('./luanda/map/SurveyMap'));
 
 const VIEWS = ['summary', 'records', 'map', 'analysis', 'quality', 'team', 'campaigns'];
 
@@ -113,9 +114,12 @@ export default function LuandaTab({ api: apiProp, view: viewProp, onViewChange }
       {data && view === 'summary' && <SummaryView records={filtered} flags={flags} data={data} onPick={pick} onShowIds={showIds} filtersText={filtersText} />}
       {data && view === 'records' && <RecordsView records={filtered} flags={flags} onOpen={open} onClear={clearAll} index={data.index} api={api} />}
       {data && view === 'map' && (
-        <Suspense fallback={<PageSkeleton label={t('luanda.wizard.loading')} />}>
-          <MapView records={filtered} index={data.index} api={api} onOpen={(rec) => open(rec, filtered.filter((r) => r.survey_type === 'luanda_retail'))} />
-        </Suspense>
+        <ErrorBoundary fallback={<ErrorState message={t('luanda.admin.mapView.mapError')} />}>
+          <Suspense fallback={<PageSkeleton label={t('luanda.admin.mapView.loadingMap')} />}>
+            <MapView records={filtered} index={data.index} api={api} onClearShared={clearAll}
+              onOpen={(rec) => open(rec, filtered.filter((r) => r.survey_type === 'luanda_retail'))} />
+          </Suspense>
+        </ErrorBoundary>
       )}
       {data && view === 'analysis' && <AnalysisView records={filtered} onShowIds={showIds} filtersText={filtersText} />}
       {data && view === 'quality' && <QualityDashboard data={scoped} flags={flags} sourceName="SharePoint" onShowIds={showIds} filtersText={filtersText} />}

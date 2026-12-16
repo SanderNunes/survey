@@ -8,7 +8,7 @@ export default function MiniMap({ lat, lng, accuracy, label }) {
   const box = useRef(null);
   useEffect(() => {
     const m = L.map(box.current, { center: [lat, lng], zoom: 16, scrollWheelZoom: false, attributionControl: true });
-    L.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, maxZoom: 19 }).addTo(m);
+    L.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, subdomains: 'abcd', maxZoom: 19 }).addTo(m);
     L.circleMarker([lat, lng], { radius: 8, color: '#2563eb', fillOpacity: 0.7 }).addTo(m);
     if (Number.isFinite(accuracy) && accuracy > 0) L.circle([lat, lng], { radius: accuracy, color: '#2563eb', weight: 1, fillOpacity: 0.08 }).addTo(m);
     return () => m.remove();

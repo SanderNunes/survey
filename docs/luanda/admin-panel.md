@@ -29,3 +29,10 @@ Data tab (province cards, table, search, detail modal, Excel export, delete), An
 
 ## Map view (`view=map`)
 Retail interviews with a captured GPS fix, coloured by outlet type (Q13), with legend toggles, a type x municipality table and a click-card (brands seen, interviewer, accuracy, photo on demand, open full record). Respects the shared filters. Interviews without GPS are counted, not shown. Dashed outline = accuracy above 50 m.
+
+## Map ("Mapa")
+Card "Geographic distribution" built with Leaflet (`src/pages/admin/luanda/map/`). It maps the records left by the shared filter bar; extra map-only filters (operator, GPS accuracy, photo) narrow it further. Frontend filtering is a view aid, not authorization.
+- **Locations**: clustered markers (retail = magenta store pin, customer = blue pin). **Density**: heat layer of collected surveys (not population, market share or coverage). **Operator presence**: donut markers split by the brands observed at the outlet.
+- Selecting a marker opens a side panel (bottom sheet on phones) with photo, brands, fieldwork data and actions (open record, centre, copy coordinates), and draws the reported GPS accuracy as a circle in metres. Selection never moves the viewport.
+- Basemaps: Light (OSM tiles, CSS-softened) and Standard (OSM). Tile failure shows a notice and keeps points visible.
+- Limitations: only retail interviews carry GPS (customer survey has no location question); no municipality boundaries/choropleth or satellite layer; accuracy is the device-reported value, not proof of the outlet position.

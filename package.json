@@ -50,6 +50,8 @@
     "jszip": "^3.10.1",
     "jzip": "^1.0.0",
     "leaflet": "^1.9.4",
+    "leaflet.heat": "^1.0.1",
+    "leaflet.markercluster": "^2.0.0",
     "lodash.debounce": "^4.0.8",
     "lucide-react": "^0.511.0",
     "mammoth": "^1.9.0",

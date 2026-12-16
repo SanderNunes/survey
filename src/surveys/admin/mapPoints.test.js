@@ -1,46 +1,65 @@
 import { describe, expect, it } from 'vitest';
-import { buildMapPoints } from './mapPoints.js';
+import { accuracyBand, buildMapPoints, filterPoints, operatorsSeen, summarizePoints } from './mapPoints.js';
 
-const rec = (id, gps, outlet, extra = {}) => ({
+const rec = (id, gps, extra = {}) => ({
   survey_id: id, survey_type: 'luanda_retail', interviewer: 'Ana', completed_at: '2026-12-16T10:00:00Z',
-  envelope: {
-    answers: [
-      { id: 'gps', type: 'GPS', answer: gps },
-      ...(outlet ? [{ id: 'outlet_type', type: 'SC', answer: outlet }] : []),
-      { id: 'seller_municipality', type: 'SC', answer: { code: 'V', label: 'Viana' } },
-      { id: 'seller_phone', type: 'TXT', answer: '912345678' },
-      { id: 'branding', type: 'MC', answer: [{ code: 'A', label: 'Africell' }] },
-    ],
-  },
-  ...extra,
+  envelope: { answers: [
+    ...(gps ? [{ id: 'gps', type: 'GPS', answer: gps }] : []),
+    { id: 'outlet_type', type: 'SC', answer: { code: 'SHOP', label: 'Loja' } },
+    { id: 'seller_municipality', type: 'SC', answer: { code: 'V', label: 'Viana' } },
+    { id: 'seller_phone', type: 'TXT', answer: '912345678' },
+    { id: 'branding', type: 'MC', answer: extra.brands ?? [{ code: 'AFRICELL', label: 'Africell' }] },
+  ] },
+  ...(extra.survey_type ? { survey_type: extra.survey_type } : {}),
 });
-const ok = { status: 'captured', latitude: -8.9, longitude: 13.2, accuracy_m: 12 };
+const ok = (acc = 12) => ({ status: 'captured', latitude: -8.9, longitude: 13.2, accuracy_m: acc });
+
+describe('accuracyBand', () => {
+  it('uses the configured thresholds and unknown for missing', () => {
+    expect(accuracyBand(20)).toBe('high');
+    expect(accuracyBand(20.1)).toBe('moderate');
+    expect(accuracyBand(50)).toBe('moderate');
+    expect(accuracyBand(51)).toBe('low');
+    expect(accuracyBand(NaN)).toBe('unknown');
+  });
+});
 
 describe('buildMapPoints', () => {
-  it('keeps captured retail fixes, counts the rest as skipped', () => {
-    const out = buildMapPoints([
-      rec('a', ok, { code: 'SHOP', label: 'Loja' }),
-      rec('b', { status: 'denied' }, { code: 'SHOP', label: 'Loja' }),
-      rec('c', { status: 'captured', latitude: 'x', longitude: 13 }, null),
-      { ...rec('d', ok, null), survey_type: 'luanda_customer' },
+  it('separates mapped, invalid and missing fixes; customer without GPS is not capable', () => {
+    const b = buildMapPoints([
+      rec('a', ok()), rec('b', { status: 'denied' }), rec('c', { status: 'captured', latitude: 'x', longitude: 1 }),
+      rec('d', ok(), { survey_type: 'luanda_customer' }), rec('e', null, { survey_type: 'luanda_customer' }),
     ]);
-    expect(out.points.map((p) => p.survey_id)).toEqual(['a']);
-    expect(out.skipped).toBe(2);
+    expect(b.points.map((p) => p.survey_id)).toEqual(['a', 'd']);
+    expect(b).toMatchObject({ total: 5, gpsCapable: 4, invalid: 1, withoutFix: 1 });
   });
-  it('groups by outlet type and municipality, flags low accuracy', () => {
-    const out = buildMapPoints([
-      rec('a', ok, { code: 'SHOP', label: 'Loja' }),
-      rec('b', { ...ok, accuracy_m: 80 }, { code: 'KIOSK', label: 'Quiosque' }),
-      rec('c', ok, { code: 'SHOP', label: 'Loja' }),
-    ]);
-    expect(out.types[0]).toMatchObject({ code: 'SHOP', count: 2 });
-    expect(out.byMunicipality[0]).toMatchObject({ municipality: 'Viana', total: 3, byType: { SHOP: 2, KIOSK: 1 } });
-    expect(out.points.find((p) => p.survey_id === 'b').lowAccuracy).toBe(true);
-    expect(out.points[0].brands).toEqual(['Africell']);
-  });
-  it('never carries the seller phone', () => {
-    const out = buildMapPoints([rec('a', ok, { code: 'SHOP', label: 'Loja' })]);
-    const { record, ...plain } = out.points[0]; // eslint-disable-line no-unused-vars
+  it('keeps unknown accuracy as null and never carries the phone', () => {
+    const b = buildMapPoints([rec('a', { status: 'captured', latitude: -8.9, longitude: 13.2 })]);
+    expect(b.points[0].accuracy_m).toBeNull();
+    expect(b.points[0].accuracyBand).toBe('unknown');
+    const { record, ...plain } = b.points[0]; // eslint-disable-line no-unused-vars
     expect(JSON.stringify(plain)).not.toContain('912345678');
+  });
+  it('ignores NONE as an operator and lists brands', () => {
+    const b = buildMapPoints([rec('a', ok(), { brands: [{ code: 'UNITEL', label: 'Unitel' }, { code: 'NONE', label: 'Nenhuma' }] })]);
+    expect(b.points[0].operators).toEqual(['UNITEL']);
+  });
+});
+
+describe('filterPoints / summarizePoints', () => {
+  const built = buildMapPoints([
+    rec('a', ok(10)), rec('b', ok(80), { brands: [{ code: 'UNITEL', label: 'Unitel' }, { code: 'AFRICELL', label: 'Africell' }] }),
+    rec('c', { status: 'denied' }),
+  ]);
+  it('filters by operator, band and photo', () => {
+    expect(filterPoints(built.points, { operators: ['UNITEL'] }).map((p) => p.survey_id)).toEqual(['b']);
+    expect(filterPoints(built.points, { band: 'low' }).map((p) => p.survey_id)).toEqual(['b']);
+    expect(filterPoints(built.points, { photo: 'with' }, { a: { photoName: 'x.jpg' } }).map((p) => p.survey_id)).toEqual(['a']);
+    expect(operatorsSeen(built.points)[0]).toEqual({ code: 'AFRICELL', count: 2 });
+  });
+  it('summarises with coverage and handles zero denominators', () => {
+    expect(summarizePoints(built.points, built)).toMatchObject({ mapped: 2, total: 3, retail: 2, customer: 0, municipalities: 1, coverage: 66.7, avgAccuracy: 45 });
+    const empty = buildMapPoints([]);
+    expect(summarizePoints([], empty)).toMatchObject({ mapped: 0, coverage: null, avgAccuracy: null });
   });
 });
