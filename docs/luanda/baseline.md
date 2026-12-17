@@ -36,7 +36,7 @@ the customer survey collects no names or phone numbers.
 | Legacy storage | `offlineDB.js` / `AfricellSurveyDB` untouched; photos use the separate `LuandaAttachmentsDB` |
 
 Gate 3 status: **conditional**. Unit and render tests pass, but GPS/camera still need verification on real
-fieldwork phones, and Marketing's scratch-card denominations (D5) are not loaded, so retail Q5 offers only "Sem stock".
+fieldwork phones, and Marketing's scratch-card denominations (D5) are not loaded, so retail Q5 uses provisional denominations (100–2.000 Kz) plus "Sem stock".
 
 ## After Phase 4A (persistence + sync core)
 

@@ -38,7 +38,7 @@ Status: implemented and unit/jsdom tested on hand-computed fixtures. **Not yet v
 | Dinheiro móvel | services offered (P10) | all | |
 | Visibilidade | brands observed (P14), Africell branding yes/no | all / answered P14 | the photo is evidence and is not analysed |
 | Distribuição das entrevistas | interviews per municipality against the full list | | counts only: **not** network coverage, no targets |
-Scratch-card denominations (P5) are not analysed: only "Sem stock" exists until D5 supplies the lists.
+Scratch-card denominations (P5) are not analysed: provisional denominations (D5) are loaded but not yet analysed.
 
 ## Cross-analysis (row % over the row base = interviews with both answers; rows under 30 flagged)
 municipality x main voice operator; age band x main voice operator; main voice operator x satisfaction with that operator; main voice operator x voice spend; main data operator x data spend (the data band is tied to the data operator, so the data row uses the data operator); age band x holds a mobile-money account; sex x holds a mobile-money account; municipality x Africell branding (retail); recommended voucher operator x that operator's reported EVC band (retail); Africell branding x operator recommended for vouchers; Africell branding x operator recommended for SIMs. Customer and retail data are never mixed in one table. Interviews missing either answer are excluded and the count is shown.

@@ -60,14 +60,15 @@ describe('retail survey', () => {
     expect(so.state.answers['stockouts:UNITEL']).toEqual(['NO']);
   });
 
-  it('T43 / D5: stock options are only "Sem stock" (no invented denominations), exclusive', () => {
+  it('T43 / D5: stock options are the provisional denominations plus exclusive "Sem stock"', () => {
     const r = resolveWith(cfg, {
       airtime_operators: ['UNITEL'],
       'daily_sales:UNITEL': { evc_band: 'LT_5000', sc_band: 'LT_5000' },
     });
     const q = r.questions.find((x) => x.id === 'sc_stock:UNITEL');
-    expect(q.options.map((o) => o.code)).toEqual(['NONE_IN_STOCK']);
-    expect(q.options[0].label).toBe('Sem stock');
+    expect(q.options.map((o) => o.code)).toEqual(['D_100', 'D_200', 'D_500', 'D_1000', 'D_2000', 'NONE_IN_STOCK']);
+    expect(q.options.at(-1).label).toBe('Sem stock');
+    expect(q.exclusive).toEqual(['NONE_IN_STOCK']);
   });
 
   it('Q5 is not asked for operators whose scratch cards are "Não vende"', () => {

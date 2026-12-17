@@ -5,11 +5,24 @@ import { defineSurvey } from '@/surveys/engine/checkConfig';
 
 // ── Pending business decisions (docs/luanda/README.md) ──────────────────────
 /**
- * D5: official scratch-card denominations per operator. NOT invented: empty
- * until Marketing supplies approved, versioned lists. Shape:
+ * D5: scratch-card denominations per operator. PROVISIONAL (illustrative values
+ * from the spec) until Marketing supplies approved, versioned lists. Shape:
  *   { UNITEL: [{ code: 'D_500', label: '500 Kz' }, ...], ... }
  */
-export const SC_DENOMINATIONS = {};
+const SC_DEFAULT = [
+  { code: 'D_100', label: '100 Kz' },
+  { code: 'D_200', label: '200 Kz' },
+  { code: 'D_500', label: '500 Kz' },
+  { code: 'D_1000', label: '1.000 Kz' },
+  { code: 'D_2000', label: '2.000 Kz' },
+];
+// PROVISIONAL: illustrative values, not verified official denominations.
+// Replace per operator once Marketing supplies the approved lists.
+export const SC_DENOMINATIONS = {
+  UNITEL: SC_DEFAULT,
+  AFRICELL: SC_DEFAULT,
+  MOVICEL: SC_DEFAULT,
+};
 /** D7: whether the enumerator may record a GPS exception instead of a fix. */
 export const GPS_EXCEPTIONS_ALLOWED = false;
 /** D7 pilot defaults: <= acceptM accept, <= warnUntilM accept with warning, above: recapture. */
