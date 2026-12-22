@@ -113,7 +113,7 @@ export default function LuandaTab({ api: apiProp, view: viewProp, onViewChange }
       )}
 
       {data && view === 'summary' && <SummaryView records={filtered} flags={flags} data={data} onPick={pick} onShowIds={showIds} filtersText={filtersText} />}
-      {data && view === 'records' && <DeleteShortButton data={data} flags={flags} api={api} onDone={load} />}
+      {import.meta.env.DEV && data && view === 'records' && <DeleteShortButton data={data} flags={flags} api={api} onDone={load} />}
       {data && view === 'records' && <RecordsView records={filtered} flags={flags} onOpen={open} onClear={clearAll} index={data.index} api={api} />}
       {data && view === 'map' && (
         <ErrorBoundary fallback={<ErrorState message={t('luanda.admin.mapView.mapError')} />}>
