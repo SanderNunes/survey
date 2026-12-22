@@ -2226,6 +2226,32 @@
       "search": "Rechercher par id ou enquêteur",
       "searchAnswers": "Rechercher id, enquêteur ou texte des réponses",
       "exportExcel": "Exporter Excel",
+      "deleteShort": {
+        "button": "Supprimer moins de 3 min ({{total}})",
+        "title": "Supprimer les entretiens de moins de 3 minutes ({{total}}) ?",
+        "body": "Clients : {{customer}}. Points de vente : {{retail}}. Les filtres sont ignorés. Une sauvegarde Excel est d’abord téléchargée, puis les éléments et leurs photos vont dans la corbeille SharePoint.",
+        "cancel": "Annuler",
+        "confirm": "Supprimer",
+        "busy": "Suppression…",
+        "result": "Supprimés : {{deleted}}. Échecs : {{failed}}.",
+        "backupFailed": "La sauvegarde n’a pas pu être créée. Rien n’a été supprimé.",
+        "skipped": "Non supprimés car leurs copies diffèrent : {{total}}.",
+        "progress": "{{done}} sur {{total}}",
+        "list": "Entretiens à supprimer",
+        "close": "Fermer",
+        "status": {
+          "waiting": "En attente",
+          "deleting": "Suppression",
+          "deleted": "Supprimé",
+          "failed": "Échec"
+        },
+        "reason": {
+          "noPermission": "Pas l’autorisation de supprimer dans cette liste.",
+          "notFound": "Élément introuvable ; il est peut-être déjà supprimé.",
+          "busy": "SharePoint est occupé. Réessayez plus tard.",
+          "unknown": "Erreur inconnue."
+        }
+      },
       "exportFiltered": "Exporter le filtre (Excel)",
       "empty": "Aucun enregistrement",
       "count": "{{count}} enregistrements",
@@ -2301,6 +2327,77 @@
       "noMatch": "Aucune réponse ne correspond.",
       "lateSync": "Envoyé plus tard",
       "lateSyncHint": "Estimation : l'élément est arrivé dans SharePoint bien après la fin de l'entretien, ce qui suggère une collecte hors ligne. Ce n'est pas un enregistrement exact.",
+      "longDuration": "terminée plus tard",
+      "longDurationHint": "Temps entre la première réponse et l'envoi, y compris le temps où le brouillon est resté inachevé. Une horloge mal réglée sur l'appareil peut aussi en être la cause.",
+      "requiresReview": "À vérifier",
+      "relatedInterview": "Entretien associé",
+      "detectionRule": "Règle de détection",
+      "flags": {
+        "invalid_times": {
+          "label": "Horodatages invalides",
+          "rule": "L'heure de fin précède l'heure de début.",
+          "detail": "Vérifiez la date et l'heure de l'appareil."
+        },
+        "short_duration": {
+          "label": "Entretien trop court",
+          "rule": "L'entretien a duré moins de {{threshold}} secondes.",
+          "detail": "Durée : {{seconds}} secondes."
+        },
+        "gps_missing": {
+          "label": "Pas de position GPS",
+          "rule": "Un entretien en point de vente nécessite une position GPS."
+        },
+        "gps_low_accuracy": {
+          "label": "Précision GPS insuffisante",
+          "rule": "La précision GPS est moins bonne que {{threshold}} m.",
+          "detail": "Précision ±{{accuracy}} m."
+        },
+        "gps_accuracy_warning": {
+          "label": "Précision GPS moyenne",
+          "rule": "La précision GPS est moins bonne que {{threshold}} m.",
+          "detail": "Précision ±{{accuracy}} m."
+        },
+        "photo_missing": {
+          "label": "Pas de photo",
+          "rule": "Un entretien en point de vente nécessite une photo."
+        },
+        "possible_duplicate_phone": {
+          "label": "Numéro de téléphone en double",
+          "rule": "Le même téléphone du vendeur figure dans un autre entretien.",
+          "detail": "Numéro {{phone}}."
+        },
+        "possible_duplicate_location": {
+          "label": "Localisation en double",
+          "rule": "Un autre entretien se trouve à moins de {{radius}} m. Une nouvelle visite peut être légitime.",
+          "detail": "Le plus proche est à {{distance}} m."
+        },
+        "impossible_travel": {
+          "label": "Déplacement improbable",
+          "rule": "La vitesse estimée entre deux positions dépasse {{threshold}} km/h.",
+          "detail": "{{distance}} km en {{minutes}} min ({{speed}} km/h), d’après {{source}}.",
+          "detailNoSpeed": "{{distance}} km d’écart au même moment, d’après {{source}}.",
+          "source_gps_captured_at": "l'heure de capture GPS",
+          "source_interview_times": "les heures des entretiens"
+        },
+        "overlapping_interviews": {
+          "label": "Entretiens simultanés",
+          "rule": "Il a commencé alors qu'un autre entretien du même enquêteur était encore ouvert. Les entretiens d'une heure ou plus ne comptent pas.",
+          "detail": "Entretiens simultanés : {{total}}."
+        },
+        "too_many_per_hour": {
+          "label": "Nombre excessif d'entretiens par heure",
+          "rule": "Plus de {{limit}} entretiens terminés en une heure.",
+          "detail": "{{total}} entretiens en une heure."
+        },
+        "straight_lining": {
+          "label": "Réponses identiques",
+          "rule": "Les mêmes réponses ont été données pour tous les opérateurs."
+        },
+        "collected_while_mode_unknown": {
+          "label": "Statut de campagne inconnu",
+          "rule": "Recueilli alors que le statut de la campagne n'a pas pu être confirmé."
+        }
+      },
       "deliveredAfter": "Livré {{minutes}} min après la fin de l'entretien",
       "teamNote": "Chiffres descriptifs par enquêteur. Un signalement demande une vérification humaine ; ce n'est pas une preuve d'inconduite.",
       "team": {

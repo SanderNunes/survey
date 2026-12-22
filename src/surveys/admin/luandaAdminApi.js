@@ -75,10 +75,12 @@ export function createLuandaAdminApi(sp) {
         const byId = new Map(n.records.map((x) => [x.survey_id, x]));
         for (const r of rows) {
           if (!r.SurveyId) continue;
+          const seen = out.index[r.SurveyId];
+          const ids = seen?.list === list ? [...seen.ids, r.Id] : [r.Id];
           const stored = r.Q14BrandingPhotoFile || null;
           const attachmentId = attachmentIdOf(byId.get(r.SurveyId)?.envelope) ?? (stored && !/\.\w{3,4}$/.test(stored) ? stored : null);
           const photoName = attachmentId ? `${r.SurveyId}_${attachmentId}.jpg` : (stored || null);
-          out.index[r.SurveyId] = { list, id: r.Id, attachmentId, photoName };
+          out.index[r.SurveyId] = { list, id: r.Id, ids, attachmentId, photoName };
         }
       }
       return out;
@@ -111,6 +113,11 @@ export function createLuandaAdminApi(sp) {
       const after = await need().getByTitle(CAMPAIGN_LIST).items.getById(id).select('Mode')();
       if (after.Mode !== mode) throw new Error('SharePoint did not keep the new mode');
       return mode;
+    },
+
+    /** Moves every list item of one interview (photos are its attachments) to the site recycle bin. */
+    async recycleSurvey(list, ids) {
+      for (const id of ids) await need().getByTitle(list).items.getById(id).recycle();
     },
 
     /** Downloads the photo. If the exact name is not found, looks the item's attachments up by id. */

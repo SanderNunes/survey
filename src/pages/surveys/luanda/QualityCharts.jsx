@@ -6,7 +6,8 @@ import HistogramChart from '@/components/admin/charts/HistogramChart';
 import HorizontalBarChart from '@/components/admin/charts/HorizontalBarChart';
 import { composition, durationBins, flagCounts, gpsAccuracyBins } from '@/components/admin/charts/chartData';
 import { FLAG_TONE } from '@/components/admin/charts/palette';
-import { FLAG_CODES, FLAG_MESSAGES } from '@/surveys/quality/indicators';
+import { FLAG_CODES } from '@/surveys/quality/indicators';
+import { flagLabel } from '@/pages/admin/luanda/flagText';
 
 /**
  * Visual quality monitoring. Flags come from the COMPLETE dataset (computed by the caller);
@@ -23,7 +24,7 @@ export default function QualityCharts({ records, flags, onShowIds, filtersText }
   const pct = (n, d) => (d ? Math.round((n / d) * 1000) / 10 : null);
 
   const flagRows = FLAG_CODES.filter((c) => m.counts.get(c)).map((c) => ({
-    key: c, label: FLAG_MESSAGES[c] ?? c, value: m.counts.get(c), pct: pct(m.counts.get(c), base), base,
+    key: c, label: flagLabel(t, { code: c }), value: m.counts.get(c), pct: pct(m.counts.get(c), base), base,
     ids: records.filter((r) => (flags.get(r.survey_id) ?? []).some((f) => f.code === c)).map((r) => r.survey_id),
   }));
   const compSlices = [

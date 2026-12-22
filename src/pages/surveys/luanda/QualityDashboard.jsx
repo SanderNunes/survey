@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { Download } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { FLAG_CODES, FLAG_MESSAGES, computeFlags, quotaBalance, summarizeByInterviewer } from '@/surveys/quality/indicators';
+import { FLAG_CODES, computeFlags, quotaBalance, summarizeByInterviewer } from '@/surveys/quality/indicators';
 import { flaggedToWorkbookBytes } from '@/surveys/quality/importExport';
 import QualityCharts from './QualityCharts';
+import { flagLabel, flagLine } from '@/pages/admin/luanda/flagText';
 
 /**
  * Quality dashboard over already-normalised records ({records, unreadable,
@@ -11,7 +12,7 @@ import QualityCharts from './QualityCharts';
  * prompts for a person to look, never automatic rejections.
  */
 export default function QualityDashboard({ data, sourceName, flags: fullFlags, onShowIds, filtersText }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [filter, setFilter] = useState('');
 
   const view = useMemo(() => {
@@ -76,7 +77,7 @@ export default function QualityDashboard({ data, sourceName, flags: fullFlags, o
                 </button>
                 {FLAG_CODES.filter((c) => view.counts[c] > 0).map((c) => (
                   <button key={c} type="button" onClick={() => setFilter(c)} className={`px-3 py-1 rounded-full border text-sm ${filter === c ? 'bg-primary text-white' : 'bg-white'}`}>
-                    {FLAG_MESSAGES[c]} ({view.counts[c]})
+                    {flagLabel(t, { code: c })} ({view.counts[c]})
                   </button>
                 ))}
               </div>
@@ -114,7 +115,7 @@ export default function QualityDashboard({ data, sourceName, flags: fullFlags, o
                   {shown.map((r) => (
                     <li key={r.survey_id} className="py-2">
                       <p className="font-medium text-gray-800">{r.survey_id} · {r.interviewer || r.owner_id} · {new Date(r.completed_at).toLocaleString('pt-PT')}</p>
-                      <p className="text-amber-700">{(view.flags.get(r.survey_id) ?? []).map((f) => `${f.message}${f.detail ? ` (${f.detail})` : ''}`).join(' · ')}</p>
+                      <p className="text-amber-700">{(view.flags.get(r.survey_id) ?? []).map((f) => flagLine(t, f, i18n.language)).join(' · ')}</p>
                     </li>
                   ))}
                 </ul>

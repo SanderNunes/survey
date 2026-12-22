@@ -17,6 +17,7 @@ import RecordsView from './luanda/RecordsView';
 import AnalysisView from './luanda/AnalysisView';
 import FieldTeamView from './luanda/FieldTeamView';
 import RecordDetail from './luanda/RecordDetail';
+import DeleteShortButton from './luanda/DeleteShortButton';
 import CampaignControl from './luanda/CampaignControl';
 import { photoLoader } from './luanda/usePhoto';
 
@@ -112,6 +113,7 @@ export default function LuandaTab({ api: apiProp, view: viewProp, onViewChange }
       )}
 
       {data && view === 'summary' && <SummaryView records={filtered} flags={flags} data={data} onPick={pick} onShowIds={showIds} filtersText={filtersText} />}
+      {data && view === 'records' && <DeleteShortButton data={data} flags={flags} api={api} onDone={load} />}
       {data && view === 'records' && <RecordsView records={filtered} flags={flags} onOpen={open} onClear={clearAll} index={data.index} api={api} />}
       {data && view === 'map' && (
         <ErrorBoundary fallback={<ErrorState message={t('luanda.admin.mapView.mapError')} />}>
@@ -129,6 +131,7 @@ export default function LuandaTab({ api: apiProp, view: viewProp, onViewChange }
       {detail && cur >= 0 && (
         <RecordDetail
           record={detail.list[cur]} flags={flags.get(detail.id) ?? []} index={data?.index?.[detail.id]} api={api}
+          allRecords={all} onOpenRelated={(id) => setDetail({ id, list: all })}
           position={`${cur + 1} / ${detail.list.length}`}
           onPrev={cur > 0 ? () => step(-1) : null} onNext={cur < detail.list.length - 1 ? () => step(1) : null}
           onClose={() => setDetail(null)}

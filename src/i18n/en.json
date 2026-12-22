@@ -2226,6 +2226,32 @@
       "search": "Search by id or interviewer",
       "searchAnswers": "Search id, interviewer or answer text",
       "exportExcel": "Export Excel",
+      "deleteShort": {
+        "button": "Delete under 3 min ({{total}})",
+        "title": "Delete interviews under 3 minutes ({{total}})?",
+        "body": "Customers: {{customer}}. Retail: {{retail}}. Filters are ignored. An Excel backup downloads first, then the items and their photos go to the SharePoint recycle bin.",
+        "cancel": "Cancel",
+        "confirm": "Delete",
+        "busy": "Deleting…",
+        "result": "{{deleted}} deleted, {{failed}} failed.",
+        "backupFailed": "The backup could not be created. Nothing was deleted.",
+        "skipped": "Not deleted because their copies differ: {{total}}.",
+        "progress": "{{done}} of {{total}}",
+        "list": "Interviews to delete",
+        "close": "Close",
+        "status": {
+          "waiting": "Waiting",
+          "deleting": "Deleting",
+          "deleted": "Deleted",
+          "failed": "Failed"
+        },
+        "reason": {
+          "noPermission": "No permission to delete from this list.",
+          "notFound": "Item not found; it may already be deleted.",
+          "busy": "SharePoint is busy. Try again later.",
+          "unknown": "Unknown error."
+        }
+      },
       "exportFiltered": "Export filtered (Excel)",
       "empty": "No records",
       "count": "{{count}} records",
@@ -2301,6 +2327,77 @@
       "noMatch": "No answer matches.",
       "lateSync": "Sent later",
       "lateSyncHint": "Estimate: the item reached SharePoint well after the interview ended, which suggests offline collection. Not an exact record.",
+      "longDuration": "finished later",
+      "longDurationHint": "Time from the first answer to submission, including any time the draft sat unfinished. A wrong device clock can also cause this.",
+      "requiresReview": "Requires review",
+      "relatedInterview": "Related interview",
+      "detectionRule": "Detection rule",
+      "flags": {
+        "invalid_times": {
+          "label": "Invalid timestamps",
+          "rule": "The finish time is earlier than the start time.",
+          "detail": "Check the device's date and time."
+        },
+        "short_duration": {
+          "label": "Very short interview",
+          "rule": "The interview took less than {{threshold}} seconds.",
+          "detail": "It took {{seconds}} seconds."
+        },
+        "gps_missing": {
+          "label": "No GPS location",
+          "rule": "A sales outlet interview needs a GPS location."
+        },
+        "gps_low_accuracy": {
+          "label": "Low GPS accuracy",
+          "rule": "GPS accuracy is worse than {{threshold}} m.",
+          "detail": "Accuracy ±{{accuracy}} m."
+        },
+        "gps_accuracy_warning": {
+          "label": "Moderate GPS accuracy",
+          "rule": "GPS accuracy is worse than {{threshold}} m.",
+          "detail": "Accuracy ±{{accuracy}} m."
+        },
+        "photo_missing": {
+          "label": "No photo",
+          "rule": "A sales outlet interview needs a photo."
+        },
+        "possible_duplicate_phone": {
+          "label": "Duplicate phone number",
+          "rule": "The same seller phone appears in another interview.",
+          "detail": "Number {{phone}}."
+        },
+        "possible_duplicate_location": {
+          "label": "Duplicate location",
+          "rule": "Another interview is within {{radius}} m. A repeat visit can be legitimate.",
+          "detail": "Nearest one is {{distance}} m away."
+        },
+        "impossible_travel": {
+          "label": "Impossible travel",
+          "rule": "The estimated speed between two locations exceeds {{threshold}} km/h.",
+          "detail": "{{distance}} km in {{minutes}} min ({{speed}} km/h), based on {{source}}.",
+          "detailNoSpeed": "{{distance}} km apart at the same moment, based on {{source}}.",
+          "source_gps_captured_at": "GPS capture time",
+          "source_interview_times": "interview times"
+        },
+        "overlapping_interviews": {
+          "label": "Overlapping interviews",
+          "rule": "It started while another interview by the same interviewer was still open. Interviews of an hour or more are not counted.",
+          "detail": "Overlapping interviews: {{total}}."
+        },
+        "too_many_per_hour": {
+          "label": "Too many interviews per hour",
+          "rule": "More than {{limit}} interviews finished within one hour.",
+          "detail": "{{total}} interviews in one hour."
+        },
+        "straight_lining": {
+          "label": "Identical answers",
+          "rule": "The same answers were given for every operator."
+        },
+        "collected_while_mode_unknown": {
+          "label": "Campaign status unknown",
+          "rule": "Collected while the campaign status could not be confirmed."
+        }
+      },
       "deliveredAfter": "Delivered {{minutes}} min after the interview ended",
       "teamNote": "Descriptive figures per interviewer. A flag asks a person to review; it is not proof of misconduct.",
       "team": {

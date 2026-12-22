@@ -2226,6 +2226,32 @@
       "search": "Pesquisar por id ou entrevistador",
       "searchAnswers": "Pesquisar id, entrevistador ou texto das respostas",
       "exportExcel": "Exportar Excel",
+      "deleteShort": {
+        "button": "Eliminar com menos de 3 min ({{total}})",
+        "title": "Eliminar entrevistas com menos de 3 minutos ({{total}})?",
+        "body": "Clientes: {{customer}}. Pontos de venda: {{retail}}. Os filtros são ignorados. Primeiro é descarregada uma cópia em Excel; depois os itens e as fotos vão para a reciclagem do SharePoint.",
+        "cancel": "Cancelar",
+        "confirm": "Eliminar",
+        "busy": "A eliminar…",
+        "result": "Eliminadas: {{deleted}}. Falhadas: {{failed}}.",
+        "backupFailed": "Não foi possível criar a cópia. Nada foi eliminado.",
+        "skipped": "Não eliminadas por terem cópias diferentes: {{total}}.",
+        "progress": "{{done}} de {{total}}",
+        "list": "Entrevistas a eliminar",
+        "close": "Fechar",
+        "status": {
+          "waiting": "Em espera",
+          "deleting": "A eliminar",
+          "deleted": "Eliminada",
+          "failed": "Falhou"
+        },
+        "reason": {
+          "noPermission": "Sem permissão para eliminar nesta lista.",
+          "notFound": "Item não encontrado; pode já ter sido eliminado.",
+          "busy": "O SharePoint está ocupado. Tente mais tarde.",
+          "unknown": "Erro desconhecido."
+        }
+      },
       "exportFiltered": "Exportar filtrados (Excel)",
       "empty": "Sem registos",
       "count": "{{count}} registos",
@@ -2301,6 +2327,77 @@
       "noMatch": "Nenhuma resposta corresponde.",
       "lateSync": "Enviado mais tarde",
       "lateSyncHint": "Estimativa: o item chegou ao SharePoint bem depois do fim da entrevista, o que sugere recolha sem ligação. Não é um registo exato.",
+      "longDuration": "concluída depois",
+      "longDurationHint": "Tempo entre a primeira resposta e o envio, incluindo o tempo em que o rascunho ficou por concluir. Um relógio errado no dispositivo também pode causar isto.",
+      "requiresReview": "Requer revisão",
+      "relatedInterview": "Entrevista relacionada",
+      "detectionRule": "Regra de deteção",
+      "flags": {
+        "invalid_times": {
+          "label": "Registos de hora inválidos",
+          "rule": "A hora de conclusão é anterior à hora de início.",
+          "detail": "Verifique a data e a hora do dispositivo."
+        },
+        "short_duration": {
+          "label": "Entrevista demasiado curta",
+          "rule": "A entrevista durou menos de {{threshold}} segundos.",
+          "detail": "Durou {{seconds}} segundos."
+        },
+        "gps_missing": {
+          "label": "Sem localização GPS",
+          "rule": "Uma entrevista a um ponto de venda precisa de localização GPS."
+        },
+        "gps_low_accuracy": {
+          "label": "Precisão do GPS insuficiente",
+          "rule": "A precisão do GPS é pior do que {{threshold}} m.",
+          "detail": "Precisão ±{{accuracy}} m."
+        },
+        "gps_accuracy_warning": {
+          "label": "Precisão do GPS moderada",
+          "rule": "A precisão do GPS é pior do que {{threshold}} m.",
+          "detail": "Precisão ±{{accuracy}} m."
+        },
+        "photo_missing": {
+          "label": "Sem fotografia",
+          "rule": "Uma entrevista a um ponto de venda precisa de fotografia."
+        },
+        "possible_duplicate_phone": {
+          "label": "Número de telefone duplicado",
+          "rule": "O mesmo telefone do vendedor aparece noutra entrevista.",
+          "detail": "Número {{phone}}."
+        },
+        "possible_duplicate_location": {
+          "label": "Localização duplicada",
+          "rule": "Há outra entrevista a menos de {{radius}} m. Uma nova visita pode ser legítima.",
+          "detail": "A mais próxima está a {{distance}} m."
+        },
+        "impossible_travel": {
+          "label": "Deslocação improvável",
+          "rule": "A velocidade estimada entre duas localizações excede {{threshold}} km/h.",
+          "detail": "{{distance}} km em {{minutes}} min ({{speed}} km/h), com base em {{source}}.",
+          "detailNoSpeed": "{{distance}} km de distância no mesmo momento, com base em {{source}}.",
+          "source_gps_captured_at": "a hora de captura do GPS",
+          "source_interview_times": "as horas das entrevistas"
+        },
+        "overlapping_interviews": {
+          "label": "Entrevistas sobrepostas",
+          "rule": "Começou quando outra entrevista do mesmo entrevistador ainda estava aberta. Entrevistas de uma hora ou mais não contam.",
+          "detail": "Entrevistas sobrepostas: {{total}}."
+        },
+        "too_many_per_hour": {
+          "label": "Excesso de entrevistas por hora",
+          "rule": "Mais de {{limit}} entrevistas concluídas numa hora.",
+          "detail": "{{total}} entrevistas numa hora."
+        },
+        "straight_lining": {
+          "label": "Respostas idênticas",
+          "rule": "Foram dadas as mesmas respostas para todas as operadoras."
+        },
+        "collected_while_mode_unknown": {
+          "label": "Estado da campanha desconhecido",
+          "rule": "Recolhida quando não era possível confirmar o estado da campanha."
+        }
+      },
       "deliveredAfter": "Entregue {{minutes}} min após o fim da entrevista",
       "teamNote": "Dados descritivos por entrevistador. Uma sinalização pede revisão por uma pessoa; não prova má conduta.",
       "team": {

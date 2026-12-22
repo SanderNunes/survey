@@ -1,14 +1,16 @@
 import React, { createElement, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import * as XLSX from 'xlsx';
 import { ArrowDown, ArrowUp, Download, LayoutGrid, Table2 } from 'lucide-react';
 import { describeEnvelope } from '@/surveys/admin/answerLabels';
 import { enrich } from '@/surveys/admin/filters';
 import { isLateSync } from '@/surveys/admin/syncInfo';
 import StatusBadge from '@/components/admin/StatusBadge';
 import EmptyState from '@/components/admin/EmptyState';
-import { SURVEY_NAME, fmt, outletLabel } from './common';
+import { SURVEY_NAME, dur, fmt, isLongDuration, outletLabel } from './common';
+import { flagLabel } from './flagText';
 import PhotoThumb from './PhotoThumb';
+import { downloadWorkbook, stamp } from './download';
+import { recordSheet } from './recordSheet';
 
 const VIEW_KEY = 'luanda.admin.recordsMode';
 const readMode = () => { try { return window.localStorage.getItem(VIEW_KEY) === 'gallery' ? 'gallery' : 'table'; } catch { return 'table'; } };
@@ -23,7 +25,6 @@ const COLS = [
   ['flags', (r, flags) => flags.get(r.survey_id)?.length ?? 0],
 ];
 const preview = (r) => describeEnvelope(r.envelope).filter((a) => a.answer).slice(0, 3).map((a) => `${a.answer}`).join(' · ');
-const dur = (r) => { const s = Math.round((Date.parse(r.completed_at) - Date.parse(r.started_at)) / 1000); return Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : '–'; };
 
 export default function RecordsView({ records, flags, onOpen, onClear, index, api }) {
   const { t } = useTranslation();
@@ -46,16 +47,7 @@ export default function RecordsView({ records, flags, onOpen, onClear, index, ap
   const cur = Math.min(page, pages);
   const rows = sorted.slice((cur - 1) * size, cur * size);
 
-  const exportExcel = () => {
-    const data = sorted.map((r) => ({
-      SurveyId: r.survey_id, Tipo: SURVEY_NAME[r.survey_type] ?? r.survey_type, Entrevistador: r.interviewer || r.owner_id,
-      Inicio: r.started_at, Fim: r.completed_at, Sinalizacoes: (flags.get(r.survey_id) ?? []).map((f) => f.message).join('; '),
-      ...Object.fromEntries(describeEnvelope(r.envelope).map((a) => [`${a.number ?? ''} ${a.question}`.trim(), a.answer])),
-    }));
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data), 'Luanda');
-    XLSX.writeFile(wb, `luanda-${new Date().toISOString().slice(0, 10)}.xlsx`);
-  };
+  const exportExcel = () => downloadWorkbook([recordSheet(sorted, flags)], `luanda-${stamp()}.xlsx`);
 
   return (
     <div className="space-y-3">
@@ -84,7 +76,7 @@ export default function RecordsView({ records, flags, onOpen, onClear, index, ap
                   <span className="block p-3 space-y-1">
                     <span className="flex items-center justify-between gap-2">
                       <StatusBadge tone={r.survey_type === 'luanda_retail' ? 'warn' : 'info'}>{outletLabel(r) ?? SURVEY_NAME[r.survey_type] ?? r.survey_type}</StatusBadge>
-                      {fl.length > 0 && <StatusBadge tone="warn" title={fl.map((f) => f.message).join(' · ')}>{t('luanda.admin.flagCount', { count: fl.length })}</StatusBadge>}
+                      {fl.length > 0 && <StatusBadge tone="warn" title={fl.map((f) => flagLabel(t, f)).join(' · ')}>{t('luanda.admin.flagCount', { count: fl.length })}</StatusBadge>}
                     </span>
                     <span className="block text-sm font-medium text-gray-800 truncate">{enrich(r).municipality}</span>
                     <span className="block text-xs text-gray-500 truncate">{r.interviewer || r.owner_id}</span>
@@ -148,8 +140,8 @@ export default function RecordsView({ records, flags, onOpen, onClear, index, ap
                   <td className="p-2">{r.interviewer || r.owner_id}</td>
                   <td className="p-2">{enrich(r).municipality}</td>
                   <td className="p-2">{outletLabel(r) ?? '–'}</td>
-                  <td className="p-2 whitespace-nowrap">{dur(r)}</td>
-                  <td className="p-2 whitespace-nowrap">{fl.length > 0 && <StatusBadge tone="warn" title={fl.map((f) => f.message).join(' · ')}>{fl.length}</StatusBadge>}{isLateSync(r) && <span className="ml-1"><StatusBadge tone="neutral" title={t('luanda.admin.lateSyncHint')}>{t('luanda.admin.lateSync')}</StatusBadge></span>}</td>
+                  <td className="p-2 whitespace-nowrap">{dur(r)}{isLongDuration(r) && <span className="ml-1"><StatusBadge tone="neutral" title={t('luanda.admin.longDurationHint')}>{t('luanda.admin.longDuration')}</StatusBadge></span>}</td>
+                  <td className="p-2 whitespace-nowrap">{fl.length > 0 && <StatusBadge tone="warn" title={fl.map((f) => flagLabel(t, f)).join(' · ')}>{fl.length}</StatusBadge>}{isLateSync(r) && <span className="ml-1"><StatusBadge tone="neutral" title={t('luanda.admin.lateSyncHint')}>{t('luanda.admin.lateSync')}</StatusBadge></span>}</td>
                   <td className="p-2 text-gray-500 max-w-[260px] truncate">{preview(r)}</td>
                   <td className="p-1">{entryOf(r) ? <PhotoThumb api={api} entry={entryOf(r)} className="h-10 w-10 rounded" /> : null}</td>
                 </tr>

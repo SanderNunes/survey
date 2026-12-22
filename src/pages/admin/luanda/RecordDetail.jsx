@@ -4,17 +4,16 @@ import { ChevronDown, ChevronLeft, ChevronRight, Copy, MapPin, X } from 'lucide-
 import { describeEnvelope } from '@/surveys/admin/answerLabels';
 import { isLateSync, syncLagMinutes } from '@/surveys/admin/syncInfo';
 import StatusBadge from '@/components/admin/StatusBadge';
-import { SURVEY_NAME, fmt, outletLabel } from './common';
+import { SURVEY_NAME, dur, fmt, outletLabel } from './common';
+import { flagEvidence, flagLabel, flagRule } from './flagText';
 import { enrich } from '@/surveys/admin/filters';
 import PhotoThumb from './PhotoThumb';
 import PhotoLightbox from './PhotoLightbox';
 
 const MiniMap = lazy(() => import('./MiniMap'));
 
-const durationText = (r) => {
-  const s = Math.round((Date.parse(r.completed_at) - Date.parse(r.started_at)) / 1000);
-  return Number.isFinite(s) && s >= 0 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : null;
-};
+const durationText = (r) =>
+  (Date.parse(r.completed_at) >= Date.parse(r.started_at) ? dur(r) : null);
 
 const mark = (text, q) => {
   if (!q) return text;
@@ -23,8 +22,8 @@ const mark = (text, q) => {
   return <>{String(text).slice(0, i)}<mark className="bg-yellow-200">{String(text).slice(i, i + q.length)}</mark>{String(text).slice(i + q.length)}</>;
 };
 
-export default function RecordDetail({ record, flags, index, api, position, onPrev, onNext, onClose }) {
-  const { t } = useTranslation();
+export default function RecordDetail({ record, flags, allRecords = [], onOpenRelated, index, api, position, onPrev, onNext, onClose }) {
+  const { t, i18n } = useTranslation();
   const [q, setQ] = useState('');
   const [closed, setClosed] = useState({});
   const [light, setLight] = useState(null);
@@ -97,7 +96,28 @@ export default function RecordDetail({ record, flags, index, api, position, onPr
         </div>
         <div className="p-4 space-y-3">
           {flags.length > 0 && (
-            <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2">{flags.map((f) => `${f.message}${f.detail ? ` (${f.detail})` : ''}`).join(' · ')}</p>
+            <section aria-label={t('luanda.admin.requiresReview')} className="text-sm bg-amber-50 border border-amber-200 rounded-lg p-3 space-y-2">
+              <h4 className="font-semibold text-amber-900">{t('luanda.admin.requiresReview')}</h4>
+              <ul className="divide-y divide-amber-200">
+                {flags.map((f) => {
+                  const evidence = flagEvidence(t, f, i18n.language);
+                  const related = (f.related ?? []).map((id) => allRecords.find((r) => r.survey_id === id)).filter(Boolean);
+                  return (
+                    <li key={f.code} className="py-1.5">
+                      <p className="font-medium text-amber-900">{flagLabel(t, f)}</p>
+                      {evidence && <p className="text-amber-800">{evidence}</p>}
+                      <p className="text-xs text-gray-500">{t('luanda.admin.detectionRule')}: {flagRule(t, f, i18n.language)}</p>
+                      {related.map((r) => (
+                        <button key={r.survey_id} type="button" className="block text-left text-xs text-primary hover:underline"
+                          onClick={() => { closeRef.current?.focus(); onOpenRelated?.(r.survey_id); }}>
+                          {t('luanda.admin.relatedInterview')}: {r.interviewer || r.owner_id} · {new Date(r.completed_at).toLocaleString(i18n.language)}
+                        </button>
+                      ))}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
           )}
           {syncLagMinutes(record) !== null && (
             <p className="text-xs text-gray-500 flex items-center gap-2">

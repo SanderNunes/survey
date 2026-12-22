@@ -36,7 +36,7 @@ describe('admin Luanda views', () => {
   });
   it('records table shows flags, preview and an empty state with clear action', () => {
     const h = wrap(<RecordsView records={records} flags={flags} onOpen={() => {}} onClear={() => {}} />);
-    expect(h).toContain('Entrevista muito curta');
+    expect(h).toContain('Entrevista demasiado curta');
     expect(h).toContain('Clientes');
     clean(h);
     expect(wrap(<RecordsView records={[]} flags={flags} onOpen={() => {}} onClear={() => {}} />)).toContain('Limpar filtros');
@@ -49,7 +49,7 @@ describe('admin Luanda views', () => {
   });
   it('record detail has flags, search, navigation and labelled answers', () => {
     const h = wrap(<RecordDetail record={records[0]} flags={flags.get('a1')} index={{ list: 'x', id: 1, photoName: null }} api={{}} position="1 / 2" onPrev={null} onNext={() => {}} onClose={() => {}} />);
-    for (const w of ['Entrevista muito curta (30 s)', '1 / 2', 'Município', 'Luanda', 'Copiar id']) expect(h).toContain(w);
+    for (const w of ['Requer revisão', 'Entrevista demasiado curta', '30 s', '1 / 2', 'Município', 'Luanda', 'Copiar id']) expect(h).toContain(w);
     clean(h);
   });
 });
